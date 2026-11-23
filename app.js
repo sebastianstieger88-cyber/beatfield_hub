@@ -9528,8 +9528,8 @@ function renderTrials() {
         <span class="stat-meta">${escapeHtml(pipelineMeta.meta)}</span>
       </div>
       <div class="trial-actions">
-        <button type="button" class="ghost" data-trial-action="booked">Gebucht</button>
-        <button type="button" class="ghost" data-trial-action="attended">Teilgenommen</button>
+        <button type="button" class="${trial.status === "gebucht" ? "primary" : "ghost"}" data-trial-action="booked" aria-pressed="${trial.status === "gebucht"}">Gebucht</button>
+        <button type="button" class="${trial.status === "teilgenommen" ? "primary" : "ghost"}" data-trial-action="attended" aria-pressed="${trial.status === "teilgenommen"}">${trial.status === "teilgenommen" ? "✓ Teilgenommen" : "Teilgenommen"}</button>
         <button type="button" class="ghost" data-trial-action="move">Umbuchen</button>
         <button type="button" class="primary" data-trial-action="convert">Konvertieren</button>
         <button type="button" class="danger" data-trial-action="delete">Löschen</button>
@@ -9651,17 +9651,24 @@ async function handleCopyInviteLink() {
 }
 
 async function updateTrialStatus(trialId, status) {
-  const { error } = await state.supabase
+  const { data, error } = await state.supabase
     .from("trial_requests")
     .update({ status })
-    .eq("id", trialId);
+    .eq("id", trialId)
+    .select("id, status")
+    .single();
 
   if (error) {
     notify(error.message, true);
     return;
   }
 
-  await fetchSupportData();
+  if (!data || data.status !== status) {
+    notify("Der Teilnahme-Status konnte nicht gespeichert werden. Bitte erneut versuchen.", true);
+    return;
+  }
+  state.trialRequests = state.trialRequests.map((trial) => trial.id === trialId ? { ...trial, status: data.status } : trial);
+  markOptimisticVisibility("trialRequests", 60000);
   render();
   notify(`Probetraining auf "${status}" gesetzt.`);
 }
@@ -12730,7 +12737,7 @@ function getTrainerChecklistWeight({ participant, isPresent, isAbsent, beatOutEn
 
 function getOpenTrialRequests() {
   return state.trialRequests
-    .filter((trial) => trial.status !== "konvertiert" && trial.status !== "abgesagt")
+    .filter((trial) => ["angefragt", "gebucht"].includes(trial.status))
     .sort((left, right) => {
       const leftSession = left.attendance_session_id
         ? state.sessions.find((entry) => entry.id === left.attendance_session_id) || null
