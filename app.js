@@ -2827,7 +2827,8 @@ async function handleParticipantCreate(event) {
         notify("Bitte einen Teilnehmernamen eingeben.", true);
         return;
       }
-      const preferredSeasonId = state.attendanceSeasonId || getDefaultSeasonId();
+      const session = getSessionForCourseAndDate(course.id, getEffectiveAttendanceDate());
+      const preferredSeasonId = session?.season_id || state.attendanceSeasonId || getDefaultSeasonId();
       const selectedDay = normalizeWeekdayLabel(course.weekday);
 
       if (!isAdmin()) {
@@ -2911,7 +2912,7 @@ async function handleParticipantCreate(event) {
         fullName,
         phone,
         selectedDays: [selectedDay],
-        startDate: null,
+        startDate: optimisticBooking.start_date,
         relevantCourses: [{ weekday: selectedDay, course }],
       });
 
