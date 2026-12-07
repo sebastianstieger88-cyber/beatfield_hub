@@ -9584,6 +9584,15 @@ function arrangeParticipantBookingRow(card) {
     else if (child.matches('p')) details.appendChild(child);
   });
   card.prepend(identity, details);
+  const actions = card.querySelector('.trial-actions');
+  if (actions) {
+    const menu = document.createElement('details');
+    menu.className = 'participant-row-actions';
+    const summary = document.createElement('summary');
+    summary.textContent = 'Aktionen';
+    menu.append(summary, actions);
+    card.appendChild(menu);
+  }
 }
 
 function renderTrials() {

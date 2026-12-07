@@ -2453,17 +2453,26 @@ tbody tr:hover { background: rgba(120,204,90,.055); }
 .workspace-active #trialsPanel .participant-list-disclosure { margin-top:18px; border:1px solid #c7d8c2; border-radius:14px; padding:0 14px 14px; background:#f7faf5; }
 .workspace-active #trialsPanel .participant-list-disclosure > summary { cursor:pointer; padding:16px 0; min-height:48px; color:#183c29 !important; font-weight:750; }
 .workspace-active #trialsPanel .participant-list-disclosure:not([open]) { padding-bottom:0; }
-.workspace-active #trialsPanel .participant-booking-list { display:grid; grid-template-columns:1fr; gap:10px; }
-.workspace-active #trialsPanel .participant-booking-row { display:grid; grid-template-columns:minmax(140px,.9fr) minmax(200px,1.4fr) minmax(140px,1fr) minmax(240px,1.5fr); align-items:start; gap:16px; padding:16px; min-height:0; }
+.workspace-active #trialsPanel :is(#trialCards,#dropInCards).participant-booking-list { display:block; min-width:0; border:1px solid #d5e1d2; border-radius:10px; background:#fff; overflow:hidden; }
+.workspace-active #trialsPanel :is(#trialCards,#dropInCards) .participant-booking-row { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,2fr) minmax(0,1.3fr) minmax(110px,.7fr); align-items:start; gap:20px; padding:18px; min-height:0; width:100%; box-sizing:border-box; border:0; border-bottom:1px solid #dce7d9; border-radius:0; background:#fff; box-shadow:none; }
+.workspace-active #trialsPanel :is(#trialCards,#dropInCards) .participant-booking-row:last-child { border-bottom:0; }
+.workspace-active #trialsPanel :is(#trialCards,#dropInCards) .participant-booking-row:nth-child(even) { background:#f4f8f1; }
+.workspace-active #trialsPanel .participant-booking-row > * { min-width:0; overflow-wrap:anywhere; }
 .workspace-active #trialsPanel .participant-booking-row h3 { margin:0 0 8px; font-size:1rem; }
 .workspace-active #trialsPanel .participant-booking-row .stat-meta { margin:3px 0; font-size:.85rem; line-height:1.45; overflow-wrap:anywhere; }
-.workspace-active #trialsPanel .participant-booking-row .trial-pipeline { margin:0; padding:10px; }
+.workspace-active #trialsPanel .participant-booking-row .trial-pipeline { margin:0; padding:0; border:0; background:transparent; }
 .workspace-active #trialsPanel .participant-booking-row .trial-actions { display:flex; flex-wrap:wrap; gap:6px; margin:0; }
 .workspace-active #trialsPanel .participant-booking-row .trial-actions button { min-height:44px; height:auto; flex:1 1 105px; padding:9px 10px; font-size:.8rem; }
-@media(max-width:1150px) {
- .workspace-active #trialsPanel .participant-booking-row { grid-template-columns:minmax(0,1fr) minmax(0,1.5fr); }
+.workspace-active #trialsPanel .participant-row-actions > summary { cursor:pointer; padding:10px 12px; min-height:44px; box-sizing:border-box; background:#e9f3e3; border:1px solid #a9c59e; border-radius:8px; color:#183c29 !important; font-size:.85rem; font-weight:750; }
+.workspace-active #trialsPanel .participant-row-actions[open] .trial-actions { margin-top:10px; }
+.workspace-active #trialsPanel .participant-booking-identity::before,
+.workspace-active #trialsPanel .participant-booking-details::before { display:block; color:#59715e; font-size:.65rem; font-weight:800; letter-spacing:.06em; text-transform:uppercase; margin-bottom:6px; }
+.workspace-active #trialsPanel .participant-booking-identity::before { content:'Teilnehmer'; }
+.workspace-active #trialsPanel .participant-booking-details::before { content:'Termin & Kontakt'; }
+@media(max-width:1000px) {
+ .workspace-active #trialsPanel :is(#trialCards,#dropInCards) .participant-booking-row { grid-template-columns:minmax(0,1fr) minmax(0,1.5fr); gap:14px; }
 }
 @media(max-width:600px) {
- .workspace-active #trialsPanel .participant-booking-row { grid-template-columns:1fr; gap:10px; padding:14px; }
+ .workspace-active #trialsPanel :is(#trialCards,#dropInCards) .participant-booking-row { grid-template-columns:1fr; gap:10px; padding:14px; }
  .workspace-active #trialsPanel .participant-list-disclosure { padding-inline:10px; }
 }
