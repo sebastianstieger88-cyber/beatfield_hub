@@ -6365,6 +6365,7 @@ function validateWorkoutBuilderSelection() {
 
 let previousGeneratedWorkout = null;
 let generatorEquipment = null;
+let workoutPreviewMode = 'map';
 
 function renderCircuitGenerator() {
   const container = document.querySelector('#circuitEquipment');
@@ -6585,8 +6586,8 @@ function renderWorkoutBuilder() {
           <h4>${escapeHtml(config.title)}</h4>
         </div>
       </div>
-      ${renderCircuitMap(selection)}
-      <div class="workout-preview-list">${stationRows}</div>
+      ${selection.template === 'circuit' ? `<div class="workout-preview-switch" role="group" aria-label="Stationsansicht"><button type="button" data-workout-view="map" aria-pressed="${workoutPreviewMode === 'map'}">Zirkelgrafik</button><button type="button" data-workout-view="list" aria-pressed="${workoutPreviewMode === 'list'}">Stationsliste</button></div><div${workoutPreviewMode !== 'map' ? ' hidden' : ''} class="workout-map-view">${renderCircuitMap(selection)}</div>` : ''}
+      <div class="workout-preview-list"${selection.template === 'circuit' && workoutPreviewMode !== 'list' ? ' hidden' : ''}>${stationRows}</div>
     </div>
     <div class="workout-preview-section">
       <div class="workout-preview-head">
@@ -6608,6 +6609,13 @@ function renderWorkoutBuilder() {
     </div>
   `;
 
+  workoutPreviewBody.querySelectorAll('[data-workout-view]').forEach(button => {
+    button.addEventListener('click', () => {
+      workoutPreviewMode = button.dataset.workoutView === 'list' ? 'list' : 'map';
+      renderWorkoutBuilder();
+      workoutPreviewBody.querySelector(`[data-workout-view="${workoutPreviewMode}"]`)?.focus({preventScroll:true});
+    });
+  });
   workoutPreviewBody.querySelectorAll("[data-workout-warmup-detail]").forEach((button) => {
     button.addEventListener("click", () => openWarmupDetailModal(button.dataset.workoutWarmupDetail));
   });

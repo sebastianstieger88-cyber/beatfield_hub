@@ -716,7 +716,8 @@
             <h2>Workout erstellen</h2>
           </div>
         </div>
-        <details class="circuit-generator" open>
+        <p class="workout-builder-intro">Erstelle dein Training automatisch oder wähle die Übungen selbst. Prüfe den Ablauf in der Vorschau und speichere dein Workout.</p>
+        <details class="circuit-generator">
           <summary>Zirkel schnell generieren <span>7 Stationen · ausgewogener Fokus</span></summary>
           <div class="circuit-generator-body">
             <p>Wähle dein verfügbares Equipment. Der Generator verteilt sieben unterschiedliche Übungen auf Core, Push, Pull, Plyo, Hinge, Conditioning und Squat.</p>
@@ -732,13 +733,7 @@
         </details>
         <div class="workout-builder-layout">
           <form id="workoutBuilderForm" class="stack workout-builder-form">
-            <div class="workout-builder-steps" aria-label="Schritte im Workout Builder">
-              <span class="is-current"><b>1</b> Grundlagen</span>
-              <span><b>2</b> Warm-Up</span>
-              <span><b>3</b> Stationen</span>
-              <span><b>4</b> Finisher</span>
-              <span><b>5</b> Export</span>
-            </div>
+            <div class="workout-editor-heading"><p class="eyebrow">Einstellungen</p><h3>Workout zusammenstellen</h3></div>
             <div class="exercise-toolbar workout-builder-toolbar">
               <label>
                 <span>Template</span>
@@ -789,7 +784,7 @@
               <button id="workoutPdfBtn" type="button" class="primary">PDF exportieren</button>
               <button id="workoutExcelBtn" type="button" class="ghost">Excel exportieren</button>
             </div>
-            <div id="workoutSavedList" class="stat-card workout-saved-list"></div>
+            <details class="workout-saved-disclosure"><summary>Gespeicherte Workouts</summary><div id="workoutSavedList" class="stat-card workout-saved-list"></div></details>
           </form>
           <div class="stat-card workout-builder-preview">
             <div class="panel-heading">
