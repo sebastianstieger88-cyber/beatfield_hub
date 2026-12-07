@@ -2390,3 +2390,12 @@ tbody tr:hover { background: rgba(120,204,90,.055); }
  .workspace-active #timerPanel > :is(h2,h3,p),
  .workspace-active #timerPanel > .timer-heading :is(h2,.eyebrow) { color:#153329 !important; }
 }
+/* Audio needs only the player height, rather than the shared PDF frame. */
+#musicPreviewCard .specials-preview-frame,
+#musicDetailBody .specials-detail-frame { min-height:0 !important; height:auto !important; padding:12px; }
+#musicPreviewCard .specials-preview-frame > .stack,
+#musicDetailBody .specials-detail-frame > .stack { min-height:0; height:auto; padding:0 !important; }
+#musicPreviewCard .music-player,
+#musicDetailBody .music-player { display:block; width:100%; max-width:720px; height:54px; margin:0; }
+#musicPreviewCard .specials-preview-placeholder,
+#musicDetailBody .specials-preview-placeholder { min-height:64px !important; padding:16px !important; }
