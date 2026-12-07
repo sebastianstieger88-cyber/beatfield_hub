@@ -7,6 +7,7 @@ const CORE_ASSETS = [
   "./design.css",
   "./app.js",
   "./lib/revenue.js",
+  "./lib/circuit-generator.js",
   "./features/campus/timer/engine.js",
   "./features/campus/timer/audio.js",
   "./features/campus/timer/storage.js",

@@ -4,6 +4,7 @@ import { createPushReminders, preparePushWorker } from './push-reminders.js';
 import { createWixIntegration } from './wix-integration.js';
 import { paidAmount, packageRevenue as bookingPackageRevenue } from './lib/revenue.js';
 import { createWorkoutTimer } from './features/campus/timer/ui.js';
+import { circuitEquipment, generateCircuit } from './lib/circuit-generator.js';
 const config = window.APP_CONFIG || {};
 const hasConfig = Boolean(config.supabaseUrl && config.supabaseAnonKey && config.siteUrl);
 const ENABLE_OFFLINE_MODE = false;
@@ -6361,12 +6362,58 @@ function validateWorkoutBuilderSelection() {
   return selection;
 }
 
+let previousGeneratedWorkout = null;
+let generatorEquipment = null;
+
+function renderCircuitGenerator() {
+  const container = document.querySelector('#circuitEquipment');
+  if (!container) return;
+  const equipment = circuitEquipment(state.exercises);
+  container.innerHTML = equipment.map(item => `<label><input type="checkbox" value="${escapeHtml(item)}"${generatorEquipment === null || generatorEquipment.includes(item) ? ' checked' : ''}><span>${escapeHtml(item)}</span></label>`).join('');
+  container.onchange = () => { generatorEquipment = [...container.querySelectorAll('input:checked')].map(input => input.value); };
+  const level = document.querySelector('#circuitLevel');
+  const hasDifficulty = state.exercises.some(e => e.difficulty);
+  level.disabled = !hasDifficulty;
+  if (!hasDifficulty) level.value = 'all';
+  document.querySelector('#circuitLevelHint').textContent = hasDifficulty
+    ? 'Bei einem Level-Filter werden nur Übungen mit hinterlegtem Schwierigkeitsgrad berücksichtigt.'
+    : 'Alle Level · In der Bibliothek sind noch keine Schwierigkeitsgrade hinterlegt.';
+  document.querySelector('#circuitGenerateBtn').disabled = !state.exercises.length;
+}
+
+document.querySelector('#circuitGenerateBtn')?.addEventListener('click', () => {
+  const result = generateCircuit(state.exercises, {
+    equipment: generatorEquipment === null ? circuitEquipment(state.exercises) : generatorEquipment,
+    level: document.querySelector('#circuitLevel').value,
+    previousIds: state.workoutBuilder.exerciseIds,
+  });
+  const message = document.querySelector('#circuitGeneratorMessage');
+  if (result.error) { message.textContent = result.error; return; }
+  previousGeneratedWorkout = {...state.workoutBuilder, exerciseIds:[...state.workoutBuilder.exerciseIds]};
+  state.workoutBuilder = {...state.workoutBuilder, template:'circuit',
+    exerciseIds:[...result.stations.map(station => station.exercise.id), ...Array(7).fill('')]};
+  renderCampusOverview();
+  renderWorkoutBuilder();
+  message.textContent = 'Zirkel erstellt. Alle Stationen sind unten frei bearbeitbar. Warm-Up und Finisher bitte wie gewohnt auswählen; anschließend speichern oder exportieren.';
+  document.querySelector('#circuitUndoBtn').hidden = false;
+});
+document.querySelector('#circuitUndoBtn')?.addEventListener('click', () => {
+  if (!previousGeneratedWorkout) return;
+  state.workoutBuilder = previousGeneratedWorkout;
+  previousGeneratedWorkout = null;
+  renderCampusOverview(); renderWorkoutBuilder();
+  document.querySelector('#circuitUndoBtn').hidden = true;
+  document.querySelector('#circuitGeneratorMessage').textContent = 'Vorheriger Entwurf wiederhergestellt.';
+});
+
 function renderWorkoutBuilder() {
   if (!workoutBuilderPanel || !workoutPreviewBody) {
     return;
   }
 
   const config = getWorkoutBuilderTemplateConfig();
+
+  renderCircuitGenerator();
 
   if (workoutTemplateSelect) {
     workoutTemplateSelect.value = config.template;

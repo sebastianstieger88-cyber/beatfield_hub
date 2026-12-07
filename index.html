@@ -716,6 +716,20 @@
             <h2>Workout erstellen</h2>
           </div>
         </div>
+        <details class="circuit-generator" open>
+          <summary>Zirkel schnell generieren <span>7 Stationen · ausgewogener Fokus</span></summary>
+          <div class="circuit-generator-body">
+            <p>Wähle dein verfügbares Equipment. Der Generator verteilt sieben unterschiedliche Übungen auf Core, Push, Pull, Plyo, Hinge, Conditioning und Squat.</p>
+            <div class="circuit-focus-list" aria-label="Stationsverteilung"><span>01 Core</span><span>02 Push</span><span>03 Pull</span><span>04 Plyo</span><span>05 Hinge</span><span>06 Conditioning</span><span>07 Squat</span></div>
+            <label for="circuitLevel">Level</label>
+            <select id="circuitLevel"><option value="all">Alle Level · gemischt</option><option value="beginner">Anfänger · leicht + mittel</option><option value="experienced">Erfahren · mittel + schwer</option></select>
+            <p id="circuitLevelHint" class="circuit-hint"></p>
+            <details class="circuit-equipment-details"><summary>Verfügbares Equipment auswählen</summary><div id="circuitEquipment" class="circuit-equipment"></div></details>
+            <p class="circuit-hint">Regen- und Buddy-Filter benötigen noch entsprechende Kennzeichnungen in der Übungsbibliothek. Equipmentangaben mit mehreren Bestandteilen werden als gemeinsam benötigt behandelt.</p>
+            <div class="circuit-generator-actions"><button type="button" class="primary" id="circuitGenerateBtn">Zirkel generieren →</button><button type="button" class="ghost" id="circuitUndoBtn" hidden>Vorherigen Entwurf wiederherstellen</button></div>
+            <p id="circuitGeneratorMessage" role="status" aria-live="polite"></p>
+          </div>
+        </details>
         <div class="workout-builder-layout">
           <form id="workoutBuilderForm" class="stack workout-builder-form">
             <div class="workout-builder-steps" aria-label="Schritte im Workout Builder">
