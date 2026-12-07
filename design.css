@@ -2347,7 +2347,7 @@ tbody tr:hover { background: rgba(120,204,90,.055); }
  .workspace-active #workoutBuilderPanel #workoutQuickPanel { padding:16px; }
 }
 /* Training photograph stays decorative; controls have solid contrast surfaces. */
-.workspace-active #workoutBuilderPanel {
+.workspace-active :is(#workoutBuilderPanel, #warmupPanel, #finisherPanel) {
   background-color:#14241b;
   background-image:linear-gradient(180deg,rgba(10,25,17,.66),rgba(10,25,17,.87)),url('./assets/workout-training-background.jpg');
   background-size:100% 100%,auto 100vh;
@@ -2355,17 +2355,18 @@ tbody tr:hover { background: rgba(120,204,90,.055); }
   background-repeat:no-repeat,repeat-y;
   border-color:#47604d;
 }
-.workspace-active #workoutBuilderPanel > .panel-heading h2 { color:#fff !important; text-shadow:0 2px 12px #0005; }
-.workspace-active #workoutBuilderPanel > .panel-heading .eyebrow { color:#b5ed9c !important; }
+.workspace-active :is(#workoutBuilderPanel, #warmupPanel, #finisherPanel) > .panel-heading h2 { color:#fff !important; text-shadow:0 2px 12px #0005; }
+.workspace-active :is(#workoutBuilderPanel, #warmupPanel, #finisherPanel) > .panel-heading .eyebrow { color:#b5ed9c !important; }
+.workspace-active :is(#warmupPanel, #finisherPanel) > .exercise-toolbar { background:rgba(255,255,255,.97); padding:16px; border:1px solid #d5e1d2; border-radius:16px; }
 .workspace-active #workoutBuilderPanel > .workout-builder-intro { color:#f0f5f1 !important; }
 .workspace-active #workoutBuilderPanel .workout-mode-picker button { background:rgba(255,255,255,.96) !important; }
 .workspace-active #workoutBuilderPanel .workout-mode-picker button[aria-pressed=true] { background:rgba(237,247,232,.98) !important; }
 .workspace-active #workoutBuilderPanel #workoutQuickPanel { background:rgba(17,35,24,.94); border-color:#759680; }
 @media(max-width:600px) {
-  .workspace-active #workoutBuilderPanel { background-size:100% 100%,auto 100svh; background-position:center,60% top; }
+  .workspace-active :is(#workoutBuilderPanel, #warmupPanel, #finisherPanel) { background-size:100% 100%,auto 100svh; background-position:center,60% top; }
 }
 @media print {
-  .workspace-active #workoutBuilderPanel { background:#fff !important; }
-  .workspace-active #workoutBuilderPanel > .panel-heading :is(h2,.eyebrow),
+  .workspace-active :is(#workoutBuilderPanel, #warmupPanel, #finisherPanel) { background:#fff !important; }
+  .workspace-active :is(#workoutBuilderPanel, #warmupPanel, #finisherPanel) > .panel-heading :is(h2,.eyebrow),
   .workspace-active #workoutBuilderPanel > .workout-builder-intro { color:#153329 !important; text-shadow:none; }
 }
