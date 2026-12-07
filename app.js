@@ -5,6 +5,7 @@ import { createWixIntegration } from './wix-integration.js';
 import { paidAmount, packageRevenue as bookingPackageRevenue } from './lib/revenue.js';
 import { createWorkoutTimer } from './features/campus/timer/ui.js';
 import { circuitEquipment, generateCircuit } from './lib/circuit-generator.js';
+import { renderCircuitMap } from './lib/circuit-map.js';
 const config = window.APP_CONFIG || {};
 const hasConfig = Boolean(config.supabaseUrl && config.supabaseAnonKey && config.siteUrl);
 const ENABLE_OFFLINE_MODE = false;
@@ -6584,6 +6585,7 @@ function renderWorkoutBuilder() {
           <h4>${escapeHtml(config.title)}</h4>
         </div>
       </div>
+      ${renderCircuitMap(selection)}
       <div class="workout-preview-list">${stationRows}</div>
     </div>
     <div class="workout-preview-section">

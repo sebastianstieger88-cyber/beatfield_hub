@@ -2255,3 +2255,30 @@ tbody tr:hover { background: rgba(120,204,90,.055); }
   #workoutBuilderPanel .circuit-generator-actions button { width:100%; }
   #workoutBuilderPanel .circuit-equipment { grid-template-columns:1fr; }
 }
+/* Circular overview is an additional view; the editable station list remains. */
+#workoutBuilderPanel .circuit-map-section { margin:16px 0 24px; background:#14241b; border:1px solid #45664e; border-radius:18px; overflow:hidden; min-width:0; }
+#workoutBuilderPanel .circuit-map-heading { padding:20px 20px 0; }
+#workoutBuilderPanel .circuit-map-heading h4 { color:#fff !important; margin:4px 0 8px; }
+#workoutBuilderPanel .circuit-map-heading p { color:#c7decf !important; line-height:1.5; font-size:.85rem; }
+#workoutBuilderPanel .circuit-map-heading .eyebrow { color:#a0e587 !important; }
+#workoutBuilderPanel .circuit-map-scroll { overflow-x:auto; overscroll-behavior-x:contain; scrollbar-color:#78cc5a #24382b; }
+#workoutBuilderPanel .circuit-map { position:relative; width:100%; min-width:620px; max-width:780px; margin-inline:auto; aspect-ratio:1; }
+#workoutBuilderPanel .circuit-map svg { position:absolute; inset:0; width:100%; height:100%; color:#668970; pointer-events:none; }
+#workoutBuilderPanel .circuit-map ol { margin:0; padding:0; list-style:none; }
+#workoutBuilderPanel .circuit-map-node { position:absolute; left:var(--station-x); top:var(--station-y); width:24%; aspect-ratio:1; transform:translate(-50%,-50%); margin:0; padding:0; }
+#workoutBuilderPanel .circuit-map-station { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; width:100%; height:100%; border-radius:50%; background:#294e35 !important; border:2px solid #78cc5a !important; padding:18px 13px 10px; text-align:center; box-shadow:0 6px 20px #0003; white-space:normal; overflow-wrap:anywhere; }
+#workoutBuilderPanel button.circuit-map-station:hover { background:#356443 !important; transform:none; }
+#workoutBuilderPanel .circuit-map-station strong { color:#fff !important; font-size:.83rem; line-height:1.25; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+#workoutBuilderPanel .circuit-map-focus { color:#b5f29d !important; font-size:.72rem; font-weight:750; }
+#workoutBuilderPanel .circuit-map-equipment { color:#e0ede4 !important; font-size:.65rem; line-height:1.2; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+#workoutBuilderPanel .circuit-map-number { position:absolute; top:-7px; left:50%; transform:translateX(-50%); display:grid; place-items:center; background:#78cc5a; color:#102016 !important; border:2px solid #14241b; border-radius:50%; width:30px; height:30px; font-size:.75rem; font-weight:800; }
+#workoutBuilderPanel .circuit-map-node:nth-child(even) .circuit-map-station { background:#213f35 !important; border-color:#a6d9c2 !important; }
+#workoutBuilderPanel .circuit-map-node:nth-child(even) button:hover { background:#305849 !important; }
+#workoutBuilderPanel .circuit-map-node.is-empty .circuit-map-station { background:#203029 !important; border-style:dashed !important; border-color:#779582 !important; box-shadow:none; }
+#workoutBuilderPanel .circuit-map-center { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:25%; aspect-ratio:1; border:1px solid #527b59; border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; background:#101c15; }
+#workoutBuilderPanel .circuit-map-center span { color:#78cc5a !important; font-size:3rem; line-height:1; }
+#workoutBuilderPanel .circuit-map-center strong { color:#fff !important; font-size:.8rem; letter-spacing:.08em; }
+#workoutBuilderPanel .circuit-map-center small { color:#c7decf !important; font-size:.5rem; letter-spacing:.06em; }
+#workoutBuilderPanel .circuit-map-mobile-hint { color:#d5e7db !important; font-size:.8rem; padding:0 20px; line-height:1.5; }
+#workoutBuilderPanel .circuit-map-scroll:focus-visible,
+#workoutBuilderPanel .circuit-map-station:focus-visible { outline:3px solid #c1ffa9; outline-offset:3px; }
