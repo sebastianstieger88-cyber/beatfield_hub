@@ -6366,6 +6366,27 @@ function validateWorkoutBuilderSelection() {
 let previousGeneratedWorkout = null;
 let generatorEquipment = null;
 let workoutPreviewMode = 'map';
+let workoutCreationMode = 'quick';
+
+function renderWorkoutCreationMode() {
+  const quick = workoutCreationMode === 'quick';
+  document.querySelector('#workoutQuickPanel').hidden = !quick;
+  document.querySelector('#workoutBuilderForm .workout-stations').hidden = quick;
+  document.querySelector('#workoutTemplateSelect').closest('label').hidden = quick;
+  document.querySelector('#workoutEditorEyebrow').textContent = quick ? '2 · Ergänzen' : '1 · Selbst zusammenstellen';
+  document.querySelector('#workoutEditorHeading').textContent = quick ? 'Workout vervollständigen' : 'Dein Workout, Station für Station';
+  document.querySelector('#workoutEditorHint').textContent = quick
+    ? 'Titel, Warm-Up und Finisher ergänzen. Die belegten Stationen findest du in der Vorschau darunter.'
+    : 'Wähle Zirkel oder Tabata und belege jede Station selbst. Dein aktueller Entwurf bleibt beim Wechsel erhalten.';
+  document.querySelectorAll('[data-workout-mode][aria-pressed]').forEach(button => button.setAttribute('aria-pressed',String(button.dataset.workoutMode === workoutCreationMode)));
+}
+document.querySelectorAll('[data-workout-mode]').forEach(button => {
+  button.addEventListener('click', () => {
+    workoutCreationMode = button.dataset.workoutMode === 'manual' ? 'manual' : 'quick';
+    renderWorkoutCreationMode();
+    if (button.closest('#workoutQuickPanel')) document.querySelector('#workoutEditorHeading').scrollIntoView({behavior:'smooth',block:'start'});
+  });
+});
 
 function renderCircuitGenerator() {
   const container = document.querySelector('#circuitEquipment');
@@ -6396,7 +6417,7 @@ document.querySelector('#circuitGenerateBtn')?.addEventListener('click', () => {
     exerciseIds:[...result.stations.map(station => station.exercise.id), ...Array(7).fill('')]};
   renderCampusOverview();
   renderWorkoutBuilder();
-  message.textContent = 'Zirkel erstellt. Alle Stationen sind unten frei bearbeitbar. Warm-Up und Finisher bitte wie gewohnt auswählen; anschließend speichern oder exportieren.';
+  message.textContent = 'Zirkel erstellt. Ergänze unten Warm-Up und Finisher. Über „Stationen selbst bearbeiten“ kannst du einzelne Übungen ändern.';
   document.querySelector('#circuitUndoBtn').hidden = false;
 });
 document.querySelector('#circuitUndoBtn')?.addEventListener('click', () => {
@@ -6416,6 +6437,8 @@ function renderWorkoutBuilder() {
   const config = getWorkoutBuilderTemplateConfig();
 
   renderCircuitGenerator();
+
+  renderWorkoutCreationMode();
 
   if (workoutTemplateSelect) {
     workoutTemplateSelect.value = config.template;

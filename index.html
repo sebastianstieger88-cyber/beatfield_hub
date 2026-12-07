@@ -716,9 +716,13 @@
             <h2>Workout erstellen</h2>
           </div>
         </div>
-        <p class="workout-builder-intro">Erstelle dein Training automatisch oder wähle die Übungen selbst. Prüfe den Ablauf in der Vorschau und speichere dein Workout.</p>
-        <details class="circuit-generator">
-          <summary>Zirkel schnell generieren <span>7 Stationen · ausgewogener Fokus</span></summary>
+        <p class="workout-builder-intro">Wähle zuerst deinen Weg. Ergänze danach Warm-Up und Finisher und prüfe dein Workout in der Vorschau.</p>
+        <div class="workout-mode-picker" role="group" aria-label="Art der Workout-Erstellung">
+          <button type="button" data-workout-mode="quick" aria-pressed="true"><strong>Schnell generieren</strong><span>Equipment wählen und einen ausgewogenen 7-Stationen-Zirkel erhalten.</span></button>
+          <button type="button" data-workout-mode="manual" aria-pressed="false"><strong>Selbst zusammenstellen</strong><span>Zirkel oder Tabata Übung für Übung selbst planen.</span></button>
+        </div>
+        <section class="circuit-generator" id="workoutQuickPanel" aria-label="Schnellgenerierung">
+          <div class="workout-quick-heading"><p class="eyebrow">1 · Schnellgenerierung</p><h3>Dein Zirkel auf Knopfdruck</h3></div>
           <div class="circuit-generator-body">
             <p>Wähle dein verfügbares Equipment. Der Generator verteilt sieben unterschiedliche Übungen auf Core, Push, Pull, Plyo, Hinge, Conditioning und Squat.</p>
             <div class="circuit-focus-list" aria-label="Stationsverteilung"><span>01 Core</span><span>02 Push</span><span>03 Pull</span><span>04 Plyo</span><span>05 Hinge</span><span>06 Conditioning</span><span>07 Squat</span></div>
@@ -727,13 +731,13 @@
             <p id="circuitLevelHint" class="circuit-hint"></p>
             <details class="circuit-equipment-details"><summary>Verfügbares Equipment auswählen</summary><div id="circuitEquipment" class="circuit-equipment"></div></details>
             <p class="circuit-hint">Regen- und Buddy-Filter benötigen noch entsprechende Kennzeichnungen in der Übungsbibliothek. Equipmentangaben mit mehreren Bestandteilen werden als gemeinsam benötigt behandelt.</p>
-            <div class="circuit-generator-actions"><button type="button" class="primary" id="circuitGenerateBtn">Zirkel generieren →</button><button type="button" class="ghost" id="circuitUndoBtn" hidden>Vorherigen Entwurf wiederherstellen</button></div>
+            <div class="circuit-generator-actions"><button type="button" class="primary" id="circuitGenerateBtn">Zirkel generieren →</button><button type="button" class="ghost" data-workout-mode="manual">Stationen selbst bearbeiten</button><button type="button" class="ghost" id="circuitUndoBtn" hidden>Vorherigen Entwurf wiederherstellen</button></div>
             <p id="circuitGeneratorMessage" role="status" aria-live="polite"></p>
           </div>
-        </details>
+        </section>
         <div class="workout-builder-layout">
           <form id="workoutBuilderForm" class="stack workout-builder-form">
-            <div class="workout-editor-heading"><p class="eyebrow">Einstellungen</p><h3>Workout zusammenstellen</h3></div>
+            <div class="workout-editor-heading"><p class="eyebrow" id="workoutEditorEyebrow">2 · Ergänzen</p><h3 id="workoutEditorHeading">Workout vervollständigen</h3><p id="workoutEditorHint">Titel, Warm-Up und Finisher ergänzen. Die automatisch belegten Stationen findest du in der Vorschau darunter.</p></div>
             <div class="exercise-toolbar workout-builder-toolbar">
               <label>
                 <span>Template</span>
