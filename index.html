@@ -619,7 +619,7 @@
             </label>
             <button type="submit" class="primary">Probetraining anlegen</button>
           </form>
-          <div id="trialCards" class="stats-grid"></div>
+          <details class="participant-list-disclosure" open><summary>Probeteilnehmer anzeigen / ausblenden</summary><div id="trialCards" class="stats-grid participant-booking-list" role="list" aria-label="Probeteilnehmer"></div></details>
         </section>
         <section class="trial-section trial-section-dropin" id="singleBookingSection">
           <div class="trial-section-head">
@@ -656,6 +656,7 @@
             </label>
             <button type="submit" class="primary">Teilnehmer einbuchen</button>
           </form>
+          <details class="participant-list-disclosure" open><summary>Einzelbuchungen anzeigen / ausblenden</summary>
           <div class="form-actions">
             <label>
               <span>Buchungen filtern</span>
@@ -668,7 +669,8 @@
             </label>
             <button id="toggleArchivedDropInsBtn" type="button" class="ghost">Archiv anzeigen</button>
           </div>
-          <div id="dropInCards" class="stats-grid"></div>
+          <div id="dropInCards" class="stats-grid participant-booking-list" role="list" aria-label="Einzelbuchungen"></div>
+          </details>
         </section>
       </section>
 

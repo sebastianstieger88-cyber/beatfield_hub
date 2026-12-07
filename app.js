@@ -9572,6 +9572,20 @@ function renderSingleSessionSelect(selectElement, sessionOptions = getTrialSessi
   });
 }
 
+function arrangeParticipantBookingRow(card) {
+  card.classList.add('participant-booking-row');
+  card.setAttribute('role','listitem');
+  const identity = document.createElement('div');
+  identity.className = 'participant-booking-identity';
+  const details = document.createElement('div');
+  details.className = 'participant-booking-details';
+  [...card.children].forEach(child => {
+    if (child.matches('h3, span')) identity.appendChild(child);
+    else if (child.matches('p')) details.appendChild(child);
+  });
+  card.prepend(identity, details);
+}
+
 function renderTrials() {
   trialCards.innerHTML = "";
 
@@ -9616,6 +9630,7 @@ function renderTrials() {
       </div>
     `;
 
+    arrangeParticipantBookingRow(card);
     card.querySelector('[data-trial-action="booked"]').addEventListener("click", async () => {
       await updateTrialStatus(trial.id, "gebucht");
     });
@@ -9702,6 +9717,7 @@ function renderDropIns() {
       await handleDropInDelete(dropIn);
     });
 
+    arrangeParticipantBookingRow(card);
     dropInCards.appendChild(card);
   });
 }
