@@ -2370,3 +2370,10 @@ tbody tr:hover { background: rgba(120,204,90,.055); }
   .workspace-active :is(#workoutBuilderPanel, #warmupPanel, #finisherPanel) > .panel-heading :is(h2,.eyebrow),
   .workspace-active #workoutBuilderPanel > .workout-builder-intro { color:#153329 !important; text-shadow:none; }
 }
+.workspace-active .sync-status-disclosure { border:1px solid #c7d8c2; border-radius:14px; background:#f7fbf4; margin:12px 0 18px; overflow:hidden; }
+.workspace-active .sync-status-disclosure > summary { cursor:pointer; padding:14px 18px; min-height:48px; box-sizing:border-box; color:#183c29 !important; font-size:.9rem; font-weight:750; line-height:1.5; }
+.workspace-active .sync-status-disclosure > summary:hover { background:#e9f4e3; }
+.workspace-active .sync-status-disclosure > summary:focus-visible { outline:3px solid #579d40; outline-offset:-3px; }
+.workspace-active .sync-status-disclosure[open] > summary { border-bottom:1px solid #d5e2ce; }
+.workspace-active .sync-status-disclosure .exercise-sync-meta { border:0 !important; border-radius:0 !important; margin:0; box-shadow:none !important; }
+.workspace-active .sync-status-disclosure .exercise-sync-meta > h3:first-child { display:none; }
