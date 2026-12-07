@@ -2399,3 +2399,11 @@ tbody tr:hover { background: rgba(120,204,90,.055); }
 #musicDetailBody .music-player { display:block; width:100%; max-width:720px; height:54px; margin:0; }
 #musicPreviewCard .specials-preview-placeholder,
 #musicDetailBody .specials-preview-placeholder { min-height:64px !important; padding:16px !important; }
+/* Section titles sit directly on the Campus photograph, outside light cards. */
+.workspace-active #campusPanel .campus-dashboard-heading h3 { color:#fff !important; text-shadow:0 2px 10px rgba(0,0,0,.45); }
+.workspace-active #campusPanel .campus-dashboard-heading .eyebrow { color:#b5ed9c !important; text-shadow:0 1px 6px rgba(0,0,0,.5); }
+.workspace-active #campusPanel .campus-dashboard-heading > p,
+.workspace-active #campusPanel .campus-dashboard-heading .stat-meta { color:#eef6ef !important; }
+@media print {
+ .workspace-active #campusPanel .campus-dashboard-heading :is(h3,.eyebrow,p,.stat-meta) { color:#153329 !important; text-shadow:none; }
+}
