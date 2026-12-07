@@ -1,0 +1,76 @@
+/* Shared readability layer: loaded last so older page styles stay contained. */
+:root { --status-present-bg:#daf1ce; --status-present-text:#194a24; --status-absent-bg:#ffe2dd; --status-absent-text:#7b221d; --status-beatout-bg:#ffe8b7; --status-beatout-text:#704409; --status-open-bg:#e8ece9; --status-open-text:#36463c; }
+body { font-family:Inter,"Segoe UI",Arial,sans-serif; font-size:16px; font-weight:400; line-height:1.55; }
+button,input,select,textarea { font-family:inherit; }
+.workspace-active :is(p,td,.stat-meta,.exercise-copy,.course-meta) { font-weight:400; }
+.workspace-active :is(.stat-meta,.exercise-copy,.exercise-copy-muted,.course-meta,.help-text,.muted,.attendance-correction-hint) { font-size:14px !important; line-height:1.55; }
+.workspace-active :is(button,input,select,textarea,summary) { font-size:1rem; }
+.workspace-active :is(button,a.ghost,a.primary) { min-height:44px; }
+.workspace-active :is(h2,h3,h4) { line-height:1.3; font-weight:750; }
+
+/* Photos belong to the heading. Lists and forms sit on a quiet background. */
+.workspace-active :is(#campusPanel,#timerPanel,#workoutBuilderPanel,#exercisePanel,#warmupPanel,#finisherPanel,#specialsPanel,#musicPanel) { --page-photo:url('./assets/workout-training-background.jpg'); background:#f7faf5; color:#162019; }
+.workspace-active :is(#seasonPanel,#bookingPanel,#wixPanel,#todayPanel,#trialsPanel,#coursePanel,#courseListPanel,#attendancePanel,#sessionPanel) { --page-photo:url('./assets/training-coach-background.jpg'); background:#f7faf5; color:#162019; }
+.workspace-active .panel:has(> .panel-heading),
+.workspace-active #timerPanel { border-color:#c3d2c0; }
+.workspace-active .panel > .panel-heading,
+.workspace-active #timerPanel > .timer-heading { background-image:linear-gradient(100deg,rgba(8,24,16,.91),rgba(8,24,16,.58)),var(--page-photo,none); background-size:cover; background-position:center,center 40%; background-color:#153329; border-radius:14px; padding:24px; min-height:150px; align-items:center; }
+.workspace-active .panel > .panel-heading :is(h2,.eyebrow),
+.workspace-active #timerPanel > .timer-heading :is(h2,.eyebrow) { color:#fff !important; }
+.workspace-active .panel > .panel-heading .eyebrow,
+.workspace-active #timerPanel > .timer-heading .eyebrow { color:#b5ed9c !important; }
+.workspace-active .panel > .panel-heading button.ghost { background:#fff !important; color:#153329 !important; }
+.workspace-active :is(#seasonPanel,#bookingPanel,#wixPanel,#todayPanel,#trialsPanel) > :is(p,h3,h4),
+.workspace-active #todayPanel .dashboard-section-heading h3,
+.workspace-active #campusPanel .campus-dashboard-heading h3,
+.workspace-active #timerPanel > :is(h2,h3,p) { color:#183c29 !important; text-shadow:none; }
+.workspace-active #todayPanel .dashboard-section-heading .eyebrow,
+.workspace-active #campusPanel .campus-dashboard-heading .eyebrow { color:#356a42 !important; text-shadow:none; }
+.workspace-active #workoutBuilderPanel > .workout-builder-intro,
+.workspace-active #campusPanel > .campus-dashboard-intro,
+.workspace-active #exercisePanel > .exercise-library-intro { color:#435c49 !important; }
+.workspace-active #attendancePanel #attendanceFilterResult { color:#435c49 !important; }
+
+/* Keep one leading action; secondary exports and tools are visually quieter. */
+.workspace-active :is(.form-actions,.mini-actions,.toolbar-actions,.timer-actions,.report-actions) > button.primary ~ button.primary { background:#edf5e9 !important; color:#21482c !important; border:1px solid #aac49f !important; box-shadow:none; }
+.workspace-active button.primary { font-weight:750; }
+.workspace-active .participant-row-actions button.danger { background:#fff0ed !important; color:#7b221d !important; }
+
+/* Compact booking rows: the schedule and participation stay visible. */
+.workspace-active #trialsPanel .participant-contact-details { margin-top:8px; }
+.workspace-active #trialsPanel .participant-contact-details > summary { cursor:pointer; padding:5px 0; min-height:44px; color:#275736 !important; font-size:14px; font-weight:650; }
+.workspace-active #trialsPanel .participant-booking-identity::before,
+.workspace-active #trialsPanel .participant-booking-details::before { font-size:12px; }
+.workspace-active #trialsPanel .participant-booking-status { display:table; padding:4px 9px; border-radius:7px; font-size:14px !important; font-weight:700; background:var(--status-open-bg); color:var(--status-open-text) !important; }
+.workspace-active #trialsPanel [data-participation-status=present] { background:var(--status-present-bg); color:var(--status-present-text) !important; }
+.workspace-active #trialsPanel [data-participation-status=absent] { background:var(--status-absent-bg); color:var(--status-absent-text) !important; }
+.workspace-active #trialsPanel [data-participation-status=booked] { background:#e1edf8; color:#204665 !important; }
+
+/* Attendance status uses colour plus its existing explicit text. */
+.workspace-active #attendancePanel .attendance-state-btn.is-active.is-present { background:var(--status-present-bg) !important; color:var(--status-present-text) !important; border-color:#7aad6d !important; }
+.workspace-active #attendancePanel .attendance-state-btn.is-active.is-absent { background:var(--status-absent-bg) !important; color:var(--status-absent-text) !important; border-color:#cd8c80 !important; }
+.workspace-active #attendancePanel .participant-beatout-btn.is-active { background:var(--status-beatout-bg) !important; color:var(--status-beatout-text) !important; border-color:#c79b42 !important; }
+.workspace-active #attendancePanel .participant-card-open { background:#36443d; border-color:#7b9385; }
+.workspace-active #attendancePanel .participant-row-open > td { background:#36443d !important; }
+.workspace-active #attendancePanel .participant-card-open .participant-card-status-copy > strong { background:var(--status-open-bg); color:var(--status-open-text) !important; border-radius:7px; padding:4px 8px; }
+.workspace-active #attendancePanel .participant-card-present .participant-card-status-copy > strong { background:var(--status-present-bg); color:var(--status-present-text) !important; border-radius:7px; padding:4px 8px; }
+.workspace-active #attendancePanel .participant-card-absent .participant-card-status-copy > strong { background:var(--status-absent-bg); color:var(--status-absent-text) !important; border-radius:7px; padding:4px 8px; }
+.workspace-active #attendancePanel .participant-card-beatout .participant-card-status-copy > strong { background:var(--status-beatout-bg); color:var(--status-beatout-text) !important; border-radius:7px; padding:4px 8px; }
+
+.attendance-context-bar { display:none; }
+@media(max-width:860px) {
+ .workspace-active .panel > .panel-heading,
+ .workspace-active #timerPanel > .timer-heading { min-height:130px; padding:20px 16px; }
+ .workspace-active #attendancePanel .attendance-context-bar:not(.hidden) { display:flex; position:sticky; top:var(--attendance-nav-offset,96px); z-index:18; align-items:center; justify-content:space-between; gap:12px; padding:12px 14px; margin:0 0 16px; background:#153329; color:#fff; border:1px solid #8cc878; border-radius:12px; box-shadow:0 5px 18px #10201526; }
+ .workspace-active #attendancePanel .attendance-context-bar > div { min-width:0; }
+ .workspace-active #attendancePanel .attendance-context-bar strong { display:block; font-size:14px; line-height:1.3; color:#fff !important; overflow-wrap:anywhere; }
+ .workspace-active #attendancePanel .attendance-context-bar span { font-size:14px; color:#e4f2df !important; }
+ .workspace-active #attendancePanel .attendance-context-bar .attendance-context-open { flex-shrink:0; background:#e8ece9; color:#243c2d !important; padding:6px 9px; border-radius:8px; font-weight:750; }
+}
+@media print {
+ .workspace-active .panel > .panel-heading,
+ .workspace-active #timerPanel > .timer-heading { background:#fff !important; min-height:0; padding:0; }
+ .workspace-active .panel > .panel-heading :is(h2,.eyebrow),
+ .workspace-active #timerPanel > .timer-heading :is(h2,.eyebrow) { color:#153329 !important; }
+ .attendance-context-bar { display:none !important; }
+}

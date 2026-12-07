@@ -9579,10 +9579,28 @@ function arrangeParticipantBookingRow(card) {
   identity.className = 'participant-booking-identity';
   const details = document.createElement('div');
   details.className = 'participant-booking-details';
+  const paragraphs = [...card.children].filter(child => child.matches('p'));
+  const isTrial = Boolean(card.querySelector('[data-trial-action]'));
+  const contactIndices = isTrial ? [2,3] : [1,2];
+  const contact = document.createElement('details');
+  contact.className = 'participant-contact-details';
+  const contactSummary = document.createElement('summary');
+  contactSummary.textContent = 'Details · Kontakt';
+  contact.appendChild(contactSummary);
+  contactIndices.forEach(index => { if (paragraphs[index]) contact.appendChild(paragraphs[index]); });
+  const status = paragraphs.at(-1);
+  if (status) {
+    status.classList.add('participant-booking-status');
+    const label = status.textContent.replace(/^Status:\s*/,'').trim();
+    status.textContent = label;
+    status.dataset.participationStatus = label === 'teilgenommen' ? 'present' : label === 'abgesagt' ? 'absent' : label === 'gebucht' ? 'booked' : 'open';
+  }
   [...card.children].forEach(child => {
     if (child.matches('h3, span')) identity.appendChild(child);
+    else if (child === status) identity.appendChild(child);
     else if (child.matches('p')) details.appendChild(child);
   });
+  details.appendChild(contact);
   card.prepend(identity, details);
   const actions = card.querySelector('.trial-actions');
   if (actions) {
@@ -10853,9 +10871,18 @@ function renderParticipantProfile(fallbackBookingId = null) {
   participantProfileModal.classList.remove("hidden");
 }
 
+// Match the sticky course context to the actual mobile navigation height.
+if (typeof ResizeObserver !== 'undefined' && appNav) {
+  new ResizeObserver(() => {
+    document.documentElement.style.setProperty('--attendance-nav-offset',`${Math.ceil(appNav.getBoundingClientRect().height) + 28}px`);
+  }).observe(appNav);
+}
+
 function renderMobileSessionSummary() {
   const course = getSelectedCourse();
   mobileSessionSummary.innerHTML = "";
+  const contextBar = document.querySelector('#attendanceContextBar');
+  if (contextBar) { contextBar.innerHTML = ''; contextBar.classList.toggle('hidden',!course); }
 
   if (!course) {
     mobileSessionSummary.classList.add("hidden");
@@ -10866,6 +10893,8 @@ function renderMobileSessionSummary() {
   const session = getSessionForCourseAndDate(course.id, sessionDate);
   const participants = getAttendanceParticipantsForCourse(course.id, session?.id);
   const { present: presentCount, absent: absentCount, beatout: beatOutCount, open: openCount } = getRosterCounts(participants, session?.id);
+
+  if (contextBar) contextBar.innerHTML = `<div><strong>${escapeHtml(course.name)}</strong><span>${escapeHtml(formatDateLabel(sessionDate))}${course.time ? ` · ${escapeHtml(course.time.slice(0,5))} Uhr` : ''}</span></div><span class="attendance-context-open" aria-label="${openCount} offene Anwesenheiten">${openCount} offen</span>`;
 
   mobileSessionSummary.classList.remove("hidden");
   mobileSessionSummary.innerHTML = `

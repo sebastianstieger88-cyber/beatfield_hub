@@ -5,6 +5,7 @@ const CORE_ASSETS = [
   "./index.html",
   "./styles.css",
   "./design.css",
+  "./readability.css",
   "./app.js",
   "./lib/revenue.js",
   "./lib/circuit-generator.js",
