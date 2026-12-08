@@ -5626,6 +5626,7 @@ function renderFinisherDetailView() {
     </div>
   `;
 
+  renderWorkoutLibraryActionIcons(finisherDetailBody,'finisher');
   finisherDetailBody.querySelectorAll("[data-finisher-detail-favorite]").forEach((button) => {
     button.addEventListener("click", () => toggleFinisherFavorite(button.dataset.finisherDetailFavorite));
   });
@@ -5761,6 +5762,7 @@ function renderWarmupDetailView() {
     </div>
   `;
 
+  renderWorkoutLibraryActionIcons(warmupDetailBody,'warmup');
   warmupDetailBody.querySelectorAll("[data-warmup-detail-favorite]").forEach((button) => {
     button.addEventListener("click", () => toggleWarmupFavorite(button.dataset.warmupDetailFavorite));
   });
@@ -7327,6 +7329,21 @@ function renderSpecials() {
   });
 }
 
+function renderWorkoutLibraryActionIcons(container, kind) {
+  if (!container) return;
+  container.querySelectorAll(`button[data-${kind}-detail], button[data-${kind}-favorite], button[data-${kind}-detail-favorite]`).forEach(button => {
+    const favoriteId = button.getAttribute(`data-${kind}-favorite`) || button.getAttribute(`data-${kind}-detail-favorite`);
+    const favorite = favoriteId !== null;
+    const active = favorite && (kind === 'warmup' ? isWarmupFavorite(favoriteId) : isFinisherFavorite(favoriteId));
+    const label = favorite ? active ? 'Favorit entfernen' : 'Als Favorit' : 'Details';
+    const paths = favorite ? '<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9Z"/>' : '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/>';
+    button.classList.add('library-icon-action');
+    button.title = label; button.setAttribute('aria-label',label);
+    if (favorite) button.setAttribute('aria-pressed',String(active));
+    button.innerHTML = `<svg viewBox="0 0 24 24" width="21" height="21" fill="${active ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${paths}</svg>`;
+  });
+}
+
 function renderSpecialActionIcons(container) {
   if (!container) return;
   const icons = {
@@ -7986,6 +8003,7 @@ function renderFinishers() {
     `;
   }).join("");
 
+  renderWorkoutLibraryActionIcons(finisherPanel,'finisher');
   finisherTableBody.querySelectorAll("[data-finisher-detail]").forEach((button) => {
     button.addEventListener("click", () => openFinisherDetailModal(button.dataset.finisherDetail));
   });
@@ -8200,6 +8218,7 @@ function renderWarmups() {
     `;
   }).join("");
 
+  renderWorkoutLibraryActionIcons(warmupPanel,'warmup');
   warmupTableBody.querySelectorAll("[data-warmup-detail]").forEach((button) => {
     button.addEventListener("click", () => openWarmupDetailModal(button.dataset.warmupDetail));
   });
