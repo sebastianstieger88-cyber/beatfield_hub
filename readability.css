@@ -79,3 +79,10 @@ button,input,select,textarea { font-family:inherit; }
  .workspace-active #timerPanel > .timer-heading :is(h2,.eyebrow) { color:#153329 !important; }
  .attendance-context-bar { display:none !important; }
 }
+/* Specials actions use consistent, keyboard-accessible icon buttons. */
+.workspace-active #specialsPanel .exercise-actions:has(> .special-icon-action),
+#specialDetailBody .exercise-actions:has(> .special-icon-action) { display:flex !important; flex-wrap:wrap; gap:8px; align-items:center; justify-content:flex-start; }
+.workspace-active #specialsPanel .exercise-actions > button.special-icon-action,
+#specialDetailBody .exercise-actions > button.special-icon-action { display:inline-flex; align-items:center; justify-content:center; flex:0 0 44px !important; width:44px !important; min-width:44px; max-width:44px; height:44px; min-height:44px; padding:0 !important; border-radius:10px; }
+.special-icon-action svg { display:block; pointer-events:none; }
+.special-icon-action:focus-visible { outline:3px solid #579d40; outline-offset:3px; }

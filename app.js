@@ -7266,6 +7266,7 @@ function renderSpecials() {
     `).join("");
   }
 
+  renderSpecialActionIcons(specialsPanel);
   specialsPanel?.querySelectorAll("[data-special-preview]").forEach((button) => {
     button.addEventListener("click", () => {
       state.selectedSpecialId = button.dataset.specialPreview;
@@ -7287,6 +7288,30 @@ function renderSpecials() {
   });
   specialsPanel?.querySelectorAll("[data-special-delete]").forEach((button) => {
     button.addEventListener("click", () => handleSpecialDelete(button.dataset.specialDelete));
+  });
+}
+
+function renderSpecialActionIcons(container) {
+  if (!container) return;
+  const icons = {
+    preview: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+    detail: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/>',
+    favorite: '<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9Z"/>',
+    download: '<path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>',
+    edit: '<path d="m16 3 5 5-12 12-6 1 1-6ZM13 6l5 5"/>',
+    delete: '<path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/>',
+  };
+  const labels = {preview:'Vorschau',detail:'Details',favorite:'Als Favorit',download:'Download',edit:'Bearbeiten',delete:'Löschen'};
+  Object.entries(icons).forEach(([action, paths]) => {
+    container.querySelectorAll(`button[data-special-${action}]`).forEach(button => {
+      const active = action === 'favorite' && isSpecialFavorite(button.dataset.specialFavorite);
+      const label = active ? 'Favorit entfernen' : labels[action];
+      button.classList.add('special-icon-action');
+      button.title = label;
+      button.setAttribute('aria-label',label);
+      if (action === 'favorite') button.setAttribute('aria-pressed',String(active));
+      button.innerHTML = `<svg viewBox="0 0 24 24" width="21" height="21" fill="${active ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${paths}</svg>`;
+    });
   });
 }
 
@@ -7337,6 +7362,7 @@ function renderSpecialDetailView() {
     </div>
   `;
 
+  renderSpecialActionIcons(specialDetailBody);
   specialDetailBody.querySelectorAll("[data-special-download]").forEach((button) => {
     button.addEventListener("click", () => handleSpecialDownload(button.dataset.specialDownload));
   });
