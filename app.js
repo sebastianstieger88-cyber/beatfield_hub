@@ -4444,7 +4444,7 @@ function resetSpecialFilters() {
 function getActiveSpecialFilterChips() {
   const chips = [];
   if (state.specialsDescription) {
-    chips.push({label:`Beschreibung: ${state.specialsDescription}`,action:() => {
+    chips.push({label:`Workout-Typ: ${state.specialsDescription}`,action:() => {
       state.specialsDescription = '';
       renderSpecials();
     }});
@@ -7141,7 +7141,7 @@ function renderSpecials() {
       if (label) descriptions.set(normalizeSpecialDescription(label),label);
     });
     if (state.specialsDescription && !descriptions.has(normalizeSpecialDescription(state.specialsDescription))) descriptions.set(normalizeSpecialDescription(state.specialsDescription),state.specialsDescription);
-    specialsDescriptionFilter.innerHTML = '<option value="">Alle Beschreibungen</option>' + [...descriptions.values()].sort((a,b)=>a.localeCompare(b,'de')).map(label => `<option value="${escapeHtml(label)}"${normalizeSpecialDescription(label) === normalizeSpecialDescription(state.specialsDescription) ? ' selected' : ''}>${escapeHtml(label)}</option>`).join('');
+    specialsDescriptionFilter.innerHTML = '<option value="">Alle Workout-Typen</option>' + [...descriptions.values()].sort((a,b)=>a.localeCompare(b,'de')).map(label => `<option value="${escapeHtml(label)}"${normalizeSpecialDescription(label) === normalizeSpecialDescription(state.specialsDescription) ? ' selected' : ''}>${escapeHtml(label)}</option>`).join('');
   }
   if (specialsSortSelect) {
     specialsSortSelect.value = state.specialsSort || "updated_desc";
@@ -7220,7 +7220,7 @@ function renderSpecials() {
         <span class="course-status-pill course-status-pill-info">${escapeHtml(formatFileSize(selectedSpecial.file_size))}</span>
         <span class="course-status-pill course-status-pill-warn">${escapeHtml(formatDateTimeLabel(selectedSpecial.updated_at || selectedSpecial.created_at))}</span>
       </div>
-      ${String(selectedSpecial.description || "").trim() ? `<p class="exercise-copy">${escapeHtml(selectedSpecial.description)}</p>` : `<p class="exercise-copy-muted">Noch keine zusätzliche Beschreibung hinterlegt.</p>`}
+      ${String(selectedSpecial.description || "").trim() ? `<p class="exercise-copy">${escapeHtml(selectedSpecial.description)}</p>` : `<p class="exercise-copy-muted">Noch kein Workout-Typ hinterlegt.</p>`}
       <div class="stat-card-actions exercise-actions">
         <button type="button" class="ghost" data-special-detail="${escapeHtml(selectedSpecial.id)}">Details</button>
         <button type="button" class="${isSpecialFavorite(selectedSpecial.id) ? "primary" : "ghost"}" data-special-favorite="${escapeHtml(selectedSpecial.id)}">${isSpecialFavorite(selectedSpecial.id) ? "Favorit entfernt" : "Als Favorit"}</button>
@@ -7382,7 +7382,7 @@ function renderSpecialDetailView() {
     </div>
     ${String(special.description || "").trim() ? `
       <section class="exercise-detail-card">
-        <h4>Beschreibung</h4>
+        <h4>Workout-Typ</h4>
         <div class="exercise-detail-list">
           <div class="exercise-detail-item">
             <p class="exercise-copy">${escapeHtml(special.description)}</p>
