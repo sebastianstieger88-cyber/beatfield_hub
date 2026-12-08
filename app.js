@@ -7344,10 +7344,10 @@ function renderWorkoutLibraryActionIcons(container, kind) {
   });
 }
 
-function renderSpecialActionIcons(container) {
+function renderSpecialActionIcons(container, kind = 'special') {
   if (!container) return;
   const icons = {
-    preview: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+    preview: kind === 'music' ? '<path d="m8 4 12 8-12 8Z"/>' : '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
     detail: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/>',
     favorite: '<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9Z"/>',
     download: '<path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>',
@@ -7356,7 +7356,7 @@ function renderSpecialActionIcons(container) {
   };
   const labels = {preview:'Vorschau',detail:'Details',favorite:'Als Favorit',download:'Download',edit:'Bearbeiten',delete:'Löschen'};
   Object.entries(icons).forEach(([action, paths]) => {
-    container.querySelectorAll(`button[data-special-${action}]`).forEach(button => {
+    container.querySelectorAll(`button[data-${kind}-${action}]`).forEach(button => {
       const active = action === 'favorite' && isSpecialFavorite(button.dataset.specialFavorite);
       const label = active ? 'Favorit entfernen' : labels[action];
       button.classList.add('special-icon-action');
@@ -7553,6 +7553,7 @@ function renderMusic() {
     `).join("");
   }
 
+  renderSpecialActionIcons(musicPanel,'music');
   musicPanel?.querySelectorAll("[data-music-preview]").forEach((button) => {
     button.addEventListener("click", () => {
       state.selectedMusicId = button.dataset.musicPreview;
@@ -7615,6 +7616,7 @@ function renderMusicDetailView() {
     </div>
   `;
 
+  renderSpecialActionIcons(musicDetailBody,'music');
   musicDetailBody.querySelectorAll("[data-music-download]").forEach((button) => {
     button.addEventListener("click", () => handleMusicDownload(button.dataset.musicDownload));
   });
