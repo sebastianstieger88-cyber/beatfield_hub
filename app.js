@@ -817,7 +817,6 @@ navLinks.forEach((link) => {
   link.addEventListener("click", (event) => {
     event.preventDefault();
     setActiveSection(link.getAttribute("href"));
-    closeNavGroups();
     closeMobileNav();
   });
 });
@@ -14482,12 +14481,6 @@ function resetProtectedState() {
 function toggleMobileNav() {
   const isOpen = appNav.classList.toggle("is-open");
   navToggleBtn.setAttribute("aria-expanded", String(isOpen));
-}
-
-function closeNavGroups() {
-  navGroups.forEach((group) => {
-    group.open = false;
-  });
 }
 
 function closeMobileNav() {
