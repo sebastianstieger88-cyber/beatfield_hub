@@ -7286,10 +7286,6 @@ function renderSpecials() {
             <span class="course-status-pill">${escapeHtml(formatFileSize(special.file_size))}</span>
           </div>
         </div>
-        <div class="exercise-meta-grid">
-          <p><strong>Datei</strong><span>${escapeHtml(special.file_name || "-")}</span></p>
-          <p><strong>Aktualisiert</strong><span>${escapeHtml(formatDateTimeLabel(special.updated_at || special.created_at))}</span></p>
-        </div>
         ${String(special.description || "").trim() ? `<p class="exercise-copy">${escapeHtml(special.description)}</p>` : ""}
         <div class="stat-card-actions exercise-actions">
           <button type="button" class="ghost" data-special-preview="${escapeHtml(special.id)}">Vorschau</button>
