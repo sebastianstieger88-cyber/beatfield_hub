@@ -73,6 +73,7 @@ const state = {
   musicSearch: "",
   musicUploading: false,
   specialsSearch: "",
+  specialsDescription: "",
   campusSearch: "",
   campusSearchType: "all",
   campusSavedSearches: loadCampusSavedSearches(),
@@ -272,6 +273,7 @@ const exerciseSearch = document.querySelector("#exerciseSearch");
 const finisherSearch = document.querySelector("#finisherSearch");
 const warmupSearch = document.querySelector("#warmupSearch");
 const specialsSearch = document.querySelector("#specialsSearch");
+const specialsDescriptionFilter = document.querySelector('#specialsDescriptionFilter');
 const musicSearch = document.querySelector("#musicSearch");
 const specialsSortSelect = document.querySelector("#specialsSortSelect");
 const exerciseCategoryFilter = document.querySelector("#exerciseCategoryFilter");
@@ -608,6 +610,10 @@ musicSearch?.addEventListener("input", () => {
   renderMusic();
 });
 musicUploadForm?.addEventListener("submit", handleMusicUpload);
+specialsDescriptionFilter?.addEventListener('change', () => {
+  state.specialsDescription = specialsDescriptionFilter.value;
+  renderSpecials();
+});
 specialsSearch?.addEventListener("input", () => {
   state.specialsSearch = specialsSearch.value || "";
   renderSpecials();
@@ -4414,6 +4420,7 @@ function isSpecialFavorite(specialId) {
 function hasActiveSpecialFilters() {
   return Boolean(
     String(state.specialsSearch || "").trim()
+    || state.specialsDescription
     || state.specialsFavoritesOnly
     || state.specialsPinFavorites
     || (state.specialsSort && state.specialsSort !== "updated_desc"),
@@ -4422,6 +4429,7 @@ function hasActiveSpecialFilters() {
 
 function resetSpecialFilters() {
   state.specialsSearch = "";
+  state.specialsDescription = "";
   state.specialsFavoritesOnly = false;
   state.specialsPinFavorites = false;
   state.specialsSort = "updated_desc";
@@ -4429,6 +4437,12 @@ function resetSpecialFilters() {
 
 function getActiveSpecialFilterChips() {
   const chips = [];
+  if (state.specialsDescription) {
+    chips.push({label:`Beschreibung: ${state.specialsDescription}`,action:() => {
+      state.specialsDescription = '';
+      renderSpecials();
+    }});
+  }
   if (String(state.specialsSearch || "").trim()) {
     chips.push({
       label: `Suche: ${state.specialsSearch.trim()}`,
@@ -6860,7 +6874,9 @@ function handleWorkoutExcelExport() {
 
 function getFilteredSpecials() {
   const searchNeedle = String(state.specialsSearch || "").trim().toLowerCase();
+  const descriptionNeedle = normalizeSpecialDescription(state.specialsDescription);
   return state.specials.filter((special) => {
+    if (descriptionNeedle && normalizeSpecialDescription(special.description) !== descriptionNeedle) return false;
     if (!searchNeedle) {
       return true;
     }
@@ -7100,6 +7116,10 @@ async function handleSpecialDelete(specialId) {
   notify(`Special "${special.title}" wurde gelöscht.`);
 }
 
+function normalizeSpecialDescription(value) {
+  return String(value || '').trim().replace(/\s+/g,' ').toLocaleLowerCase('de');
+}
+
 function renderSpecials() {
   if (!specialsMeta || !specialsPreviewCard || !specialsTableBody || !specialsCards) {
     return;
@@ -7107,6 +7127,15 @@ function renderSpecials() {
 
   if (specialsSearch) {
     specialsSearch.value = state.specialsSearch || "";
+  }
+  if (specialsDescriptionFilter) {
+    const descriptions = new Map();
+    state.specials.forEach(special => {
+      const label = String(special.description || '').trim().replace(/\s+/g,' ');
+      if (label) descriptions.set(normalizeSpecialDescription(label),label);
+    });
+    if (state.specialsDescription && !descriptions.has(normalizeSpecialDescription(state.specialsDescription))) descriptions.set(normalizeSpecialDescription(state.specialsDescription),state.specialsDescription);
+    specialsDescriptionFilter.innerHTML = '<option value="">Alle Beschreibungen</option>' + [...descriptions.values()].sort((a,b)=>a.localeCompare(b,'de')).map(label => `<option value="${escapeHtml(label)}"${normalizeSpecialDescription(label) === normalizeSpecialDescription(state.specialsDescription) ? ' selected' : ''}>${escapeHtml(label)}</option>`).join('');
   }
   if (specialsSortSelect) {
     specialsSortSelect.value = state.specialsSort || "updated_desc";
