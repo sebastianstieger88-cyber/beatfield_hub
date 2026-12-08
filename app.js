@@ -7268,7 +7268,8 @@ function renderSpecials() {
     `).join("");
 
     specialsCards.innerHTML = visibleSpecials.map((special) => `
-      <article class="exercise-card ${special.id === state.selectedSpecialId || isSpecialFavorite(special.id) ? "exercise-card-favorite" : ""}">
+      <article class="exercise-card specials-tile ${special.id === state.selectedSpecialId || isSpecialFavorite(special.id) ? "exercise-card-favorite" : ""}">
+        <button type="button" class="specials-tile-cover" data-special-tile-preview="${escapeHtml(special.id)}" aria-label="PDF-Vorschau: ${escapeHtml(special.title || 'Special')}"><svg viewBox="0 0 64 76" width="56" height="66" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3h26l14 14v56H12Z"/><path d="M38 3v15h14M21 33h22M21 43h22M21 53h15"/></svg><span>PDF ansehen</span></button>
         <div class="exercise-card-head">
           <div>
             <p class="eyebrow">Special</p>
@@ -7296,11 +7297,14 @@ function renderSpecials() {
   }
 
   renderSpecialActionIcons(specialsPanel);
-  specialsPanel?.querySelectorAll("[data-special-preview]").forEach((button) => {
+  specialsPanel?.querySelectorAll("[data-special-preview], [data-special-tile-preview]").forEach((button) => {
     button.addEventListener("click", () => {
-      state.selectedSpecialId = button.dataset.specialPreview;
+      const specialId = button.dataset.specialPreview || button.dataset.specialTilePreview;
+      state.selectedSpecialId = specialId;
       renderSpecials();
-      queueSpecialSignedUrl(button.dataset.specialPreview);
+      queueSpecialSignedUrl(specialId);
+      const preview = document.querySelector('#specialsPdfPreview');
+      if (preview) { preview.open = true; preview.scrollIntoView({behavior:'smooth',block:'start'}); }
     });
   });
   specialsPanel?.querySelectorAll("[data-special-detail]").forEach((button) => {
