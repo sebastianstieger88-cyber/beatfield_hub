@@ -6,6 +6,7 @@ import { paidAmount, packageRevenue as bookingPackageRevenue } from './lib/reven
 import { createWorkoutTimer } from './features/campus/timer/ui.js';
 import { circuitEquipment, generateCircuit } from './lib/circuit-generator.js';
 import { renderCircuitMap } from './lib/circuit-map.js';
+import { createSpecialThumbnails } from './lib/special-thumbnails.js';
 const config = window.APP_CONFIG || {};
 const hasConfig = Boolean(config.supabaseUrl && config.supabaseAnonKey && config.siteUrl);
 const ENABLE_OFFLINE_MODE = false;
@@ -843,6 +844,11 @@ window.addEventListener("online", handleConnectivityChange);
 window.addEventListener("offline", handleConnectivityChange);
 
 const pushReminders = createPushReminders({ getState: () => state, notify, openSession: openTodaySession });
+const specialThumbnails = createSpecialThumbnails({
+  getUrl: id => ensureSpecialSignedUrl(id),
+  getVersion: id => { const special = getSpecialById(id); return `${special?.storage_path}:${special?.updated_at || special?.created_at}:${special?.file_size}`; },
+  getScope: () => state.session?.user?.id || null,
+});
 document.querySelector('#openPushSettingsBtn')?.addEventListener('click', () => scrollToSection('#sessionPanel'));
 const workoutTimer = createWorkoutTimer({root: document.querySelector("#timerPanel"), getContext: () => ({userId: state.session?.user?.id && ["admin", "trainer"].includes(state.profile?.role) ? state.session.user.id : null, client: state.supabase, isAdmin: isAdmin()}), notify});
 window.BEATFIELD_TIMER = {loadWorkout: input => workoutTimer.loadWorkout(input)};
@@ -7297,6 +7303,7 @@ function renderSpecials() {
   }
 
   renderSpecialActionIcons(specialsPanel);
+  specialThumbnails.mount(specialsCards);
   specialsPanel?.querySelectorAll("[data-special-preview], [data-special-tile-preview]").forEach((button) => {
     button.addEventListener("click", () => {
       const specialId = button.dataset.specialPreview || button.dataset.specialTilePreview;

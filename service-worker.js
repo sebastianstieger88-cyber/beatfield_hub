@@ -10,6 +10,7 @@ const CORE_ASSETS = [
   "./lib/revenue.js",
   "./lib/circuit-generator.js",
   "./lib/circuit-map.js",
+  "./lib/special-thumbnails.js",
   "./features/campus/timer/engine.js",
   "./features/campus/timer/audio.js",
   "./features/campus/timer/storage.js",
