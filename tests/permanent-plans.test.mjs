@@ -1,0 +1,41 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {planOrder, normalizeDays, berlinDate, selectRule, nextReservations, foldEvent, paymentProof} from '../lib/permanent-plans.js';
+import {sessionCapacity,seasonAvailability} from '../lib/season-capacity.js';
+const seasons = [
+  {id:'jan',name:'Januar',location_id:'loc',start_date:'2027-01-04',end_date:'2027-01-31',status:'planned'},
+  {id:'feb',name:'Februar',location_id:'loc',start_date:'2027-02-01',end_date:'2027-02-28',status:'planned'},
+];
+const courses = ['Montag','Mittwoch','Samstag'].map((weekday,i) => ({id:`course${i}`,weekday,location_id:'loc'}));
+const order = {id:'synthetic-order',planId:'synthetic-plan',buyer:{memberId:'synthetic-member'},createdDate:'2026-12-01T10:00:00Z',updatedDate:'2026-12-02T10:00:00Z',startDate:'2027-01-04T00:00:00+01:00',endDate:'2027-01-31T23:59:59+01:00',status:'ACTIVE',lastPaymentStatus:'PAID',pricing:{prices:[{price:{total:'39.20'}}]},formData:{formId:'form',submissionId:'sub',submissionData:{days:'Mittwoch | 18:00 Uhr'}}};
+const rule = {id:'rule',site_id:'site',offer_id:order.planId,location_id:'loc',package_type:'1x TRAIN',model:'FLEX',day_source:'form',form_id:'form',field_key:'days',active:true,valid_from:'2027-01-04'};
+function plan(changes={}) {return planOrder({order,rule,seasons,courses,contact:{full_name:'Synthetic Person'},today:'2027-01-05',...changes});}
+function member(pkg='1x TRAIN',answer='Samstag | 09:30 Uhr') {
+  const o = structuredClone(order);o.pricing.subscription={cycleDuration:{count:4,unit:'WEEK'}};o.formData.submissionData.days=answer;
+  delete o.endDate;
+  o.currentCycle={index:1,startedDate:o.startDate,endedDate:o.endDate};
+  return {order:o,rule:{...rule,model:'MEMBER',package_type:pkg},evidence:{order_id:o.id,period_start:'2027-01-04',verified:true,status:'paid',amount:49,reference:'synthetic-bank-proof'}};
+}
+test('01 TRAIN FLEX Wednesday, discounted paid revenue and entitlement',()=>{const p=plan();assert.equal(p.status,'confirmed');assert.deepEqual(p.days,['Mittwoch']);assert.equal(p.payment.amount,39.2);assert.equal(p.beat_outs,1);});
+test('02 TRAIN MEMBER Saturday',()=>{const p=plan(member());assert.equal(p.status,'confirmed');assert.deepEqual(p.days,['Samstag']);assert.equal(p.model,'MEMBER');});
+test('03 BEAT FLEX Monday and Wednesday normalized',()=>{assert.deepEqual(plan({rule:{...rule,package_type:'2x BEAT'},daysOverride:' Montag\u00a0& Mittwoch '}).days,['Montag','Mittwoch']);});
+test('04 BEAT MEMBER Wednesday and Saturday',()=>{assert.deepEqual(plan(member('2x BEAT','Mittwoch / Samstag')).days,['Mittwoch','Samstag']);});
+test('05 REPEAT FLEX does not require form',()=>{assert.equal(plan({rule:{...rule,package_type:'3x REPEAT'}}).days.length,3);});
+test('06 REPEAT MEMBER all days and three BEAT-OUTs',()=>{assert.equal(plan(member('3x REPEAT',null)).beat_outs,3);});
+test('07 December purchase uses January service start',()=>{assert.equal(plan().season_id,'jan');});
+test('08 new FLEX order same plan different season has different entitlement',()=>{const next=plan({order:{...order,id:'next-order',startDate:'2027-02-01',endDate:'2027-02-28'}});assert.equal(next.season_id,'feb');assert.notEqual(next.entitlement_key,plan().entitlement_key);});
+test('09 same MEMBER order can renew with a new period',()=>{const x=member();const first=plan(x);x.order.currentCycle={index:2,startedDate:'2027-02-01',endedDate:'2027-02-28'};x.evidence.period_start='2027-02-01';const next=plan(x);assert.equal(next.season_id,'feb');assert.notEqual(next.entitlement_key,first.entitlement_key);});
+test('10 January 31 payment is not inferred as February service',()=>{const x=member();x.order.nextPaymentDate='2027-01-31';assert.equal(plan(x).season_id,'jan');assert.equal(plan({...x,periodOverride:{start:'2027-02-01',end:'2027-02-28'}}).status,'payment_pending');});
+test('11 cancellation preserves paid period but no later reservation',()=>{const x=member();x.order.autoRenewCanceled=true;assert.equal(plan(x).status,'confirmed');assert.equal(plan(x).membership_status,'cancel_at_end');assert.equal(nextReservations({id:'m',model:'MEMBER',status:'cancel_at_end',location_id:'loc',period_start:'2027-01-04',effective_end:'2027-01-31',days:['Samstag']},seasons).length,0);});
+test('12 failed payment then later proof recovers without cycle implying paid',()=>{const x=member();delete x.evidence;x.order.lastPaymentStatus='FAILED';assert.equal(plan(x).status,'payment_pending');assert.equal(plan({...x,evidence:member().evidence}).status,'confirmed');assert.equal(plan({...member(),evidence:null}).beat_outs,0);});
+test('13 duplicate snapshot and out of order delivery',()=>{const first={...plan(),source_updated_at:'2027-01-05T00:00:00Z'};assert.deepEqual(foldEvent(first,first),first);assert.deepEqual(foldEvent(first,{...first,status:'payment_pending',source_updated_at:'2027-01-04T00:00:00Z'}),first);});
+test('14 missing/unknown/ambiguous form never picks random day',()=>{assert.equal(plan({order:{...order,formData:null}}).status,'review');assert.throws(()=>normalizeDays('Mittwoch oder Samstag','1x TRAIN'));assert.throws(()=>normalizeDays('Montag & Sonntag','2x BEAT'));});
+test('15 no next season and overlapping seasons require review',()=>{assert.equal(plan({seasons:[]}).status,'review');assert.equal(plan({seasons:[seasons[0],{...seasons[0],id:'duplicate'}]}).status,'review');});
+const emptyData=()=>({courses,locations:[{id:'loc',capacity:12}],bookings:[],participants:[],beatOuts:[],exclusions:[],overrides:[],entitlements:[],trials:[],dropins:[],reservations:[]});
+test('16 full session and season-wide minimum',()=>{const d=emptyData();d.participants=Array.from({length:12},(_,i)=>({id:`p${i}`,course_id:'course0',season_id:'jan'}));const s={id:'s',course_id:'course0',season_id:'jan',session_date:'2027-01-04'};const row=sessionCapacity(s,d);assert.equal(row.free,0);assert.equal(row.color,'red');assert.equal(seasonAvailability([row,{...row,session_id:'s2',free:1}]).combinations[0].available,false);});
+test('17 permanent next-day change only affects future reservations',()=>{const m={id:'m',model:'MEMBER',status:'active',location_id:'loc',period_start:'2027-01-04',days:['Montag'],next_days:['Samstag']};assert.deepEqual(nextReservations(m,seasons)[0].days,['Samstag']);assert.deepEqual(m.days,['Montag']);});
+test('18 temporal rules preserve historical lookup and reject overlap',()=>{assert.equal(selectRule([rule],'site',order.planId,'2026-12-10'),null);assert.equal(selectRule([rule],'site',order.planId,'2027-01-04').id,'rule');assert.throws(()=>selectRule([rule,{...rule,id:'other'}],'site',order.planId,'2027-01-04'));});
+test('19 reservations have no BEAT-OUT/LEVEL-UP credit and FLEX does not renew',()=>{const m={id:'m',model:'MEMBER',status:'active',location_id:'loc',period_start:'2027-01-04',days:['Montag']};assert.equal(nextReservations(m,seasons)[0].beat_outs,0);assert.equal(nextReservations(m,seasons)[0].counts_for_level_up,false);assert.equal(nextReservations({...m,model:'FLEX'},seasons).length,0);});
+test('20 Berlin UTC boundary, DST and shifted season dates',()=>{assert.equal(berlinDate('2027-03-28T22:30:00Z'),'2027-03-29');assert.equal(berlinDate('2027-10-31T23:30:00Z'),'2027-11-01');assert.equal(plan({order:{...order,startDate:'2027-01-11',endDate:'2027-02-07'},seasons:[{...seasons[0],start_date:'2027-01-11',end_date:'2027-02-07'}]}).season_id,'jan');});
+test('capacity includes reservations but grants no attendance, one BEAT-OUT only frees its session',()=>{const d=emptyData();d.reservations=[{membership_id:'m',season_id:'jan',location_id:'loc',days:['Montag'],status:'reserved'}];d.participants=[{id:'p',course_id:'course0',season_id:'jan'}];d.beatOuts=[{participant_id:'p',session_id:'s'}];const s={id:'s',course_id:'course0',season_id:'jan',session_date:'2027-01-04'};assert.equal(sessionCapacity(s,d).free,11);assert.equal(sessionCapacity({...s,id:'s2'},d).free,10);});
+test('wrong payment period, refunds and stable buyer checks',()=>{const x=member();x.evidence.period_start='2027-02-01';assert.equal(plan(x).status,'payment_pending');assert.equal(plan({...member(),evidence:{...member().evidence,status:'refunded'}}).status,'payment_pending');assert.equal(plan({order:{...order,buyer:{}}}).code,'CUSTOMER_MISSING');});

@@ -3,11 +3,15 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node tests/daily-workflow.test.cjs && node tests/booking-workflow.test.cjs && node --test tests/push.test.mjs tests/push-client.test.mjs && node tests/push-database.test.mjs",
+    "test": "node scripts/run-tests.mjs",
+    "test:payment-course-flow": "node scripts/check-payment-course-flow.mjs",
     "push:keys": "node scripts/create-push-keys.mjs",
-    "test:timer": "node --test --test-isolation=none tests/timer.test.mjs"
+    "test:timer": "node --test --test-isolation=none tests/timer.test.mjs",
+    "release:prepare": "node scripts/prepare-release.mjs"
   },
   "dependencies": {
+    "@vercel/functions": "4.0.7",
+    "jose": "6.3.1",
     "web-push": "3.6.7"
   },
   "devDependencies": {

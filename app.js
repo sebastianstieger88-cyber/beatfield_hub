@@ -1,7 +1,9 @@
-﻿import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
 import { createPushReminders, preparePushWorker } from './push-reminders.js';
 import { createWixIntegration } from './wix-integration.js';
+import { createPermanentPlansUI } from './features/permanent-plans-ui.js';
+import { createTrainingManagement } from './features/training-management-ui.js';
 import { paidAmount, packageRevenue as bookingPackageRevenue } from './lib/revenue.js';
 import { createWorkoutTimer } from './features/campus/timer/ui.js';
 import { circuitEquipment, generateCircuit } from './lib/circuit-generator.js';
@@ -407,6 +409,7 @@ const workoutPreviewTitle = document.querySelector("#workoutPreviewTitle");
 const workoutPreviewBody = document.querySelector("#workoutPreviewBody");
 const workoutSavedList = document.querySelector("#workoutSavedList");
 const contentPanels = [
+  document.querySelector('#capacityPanel'),
   document.querySelector('#wixPanel'),
   authPanel,
   sessionPanel,
@@ -436,6 +439,8 @@ const contentPanels = [
 const wixIntegration = createWixIntegration({ getState: () => state, notify,
   refreshApp: async () => { await refreshVisibleData({ context: 'Wix import', silent: true }); render(); },
 });
+const permanentPlansUI = createPermanentPlansUI({getState:()=>state,notify});
+const trainingManagement=createTrainingManagement({getState:()=>state,notify,refreshApp:async()=>{await fetchSupportData();render();}});
 
 if (attendanceDate) {
   attendanceDate.value = getToday();
@@ -1004,6 +1009,7 @@ async function fetchVisibleCourses() {
 }
 
 async function fetchSupportData() {
+  await trainingManagement.refresh();
   state.attendanceSeasonId = state.seasons.some((season) => season.id === state.attendanceSeasonId)
     ? state.attendanceSeasonId
     : null;
@@ -1758,6 +1764,7 @@ async function handleSeasonCreate(event) {
   }
 
   const formData = new FormData(seasonForm);
+  const trainingLocationId=String(formData.get('trainingLocationId')||'');
   const seasonId = normalizeOptionalId(formData.get("seasonId"));
   const name = String(formData.get("name")).trim();
   const startDate = String(formData.get("startDate")).trim();
@@ -1840,6 +1847,7 @@ async function handleSeasonCreate(event) {
       }
     }
 
+    try {await trainingManagement.assignSeason(seasonId,trainingLocationId);}catch(error){notify(error.message,true);}
     state.selectedSeasonId = seasonId;
     state.attendanceSeasonId = seasonId;
     resetSeasonForm();
@@ -1876,6 +1884,7 @@ async function handleSeasonCreate(event) {
     }
   }
 
+  try {await trainingManagement.assignSeason(data.id,trainingLocationId);}catch(error){notify(error.message,true);}
   state.selectedSeasonId = data.id;
   state.attendanceSeasonId = data.id;
   resetSeasonForm();
@@ -3827,6 +3836,8 @@ function openSingleBookingForm(entry = null, sessionId = null) {
 function render() {
   workoutTimer.sync();
   wixIntegration.render();
+  permanentPlansUI.render();
+  trainingManagement.render();
   pushReminders.render();
   const connected = Boolean(state.supabase);
   const loggedIn = Boolean(state.session && state.profile);
@@ -8770,6 +8781,7 @@ function openSeasonEdit(season) {
 
   state.editingSeasonId = season.id;
   seasonForm.querySelector('input[name="seasonId"]').value = season.id;
+  trainingManagement.editSeason(season.id);
   seasonForm.querySelector('input[name="name"]').value = season.name || "";
   seasonForm.querySelector('input[name="startDate"]').value = season.start_date || "";
   seasonForm.querySelector('select[name="status"]').value = season.status || "geplant";
@@ -9346,6 +9358,7 @@ function renderSeasonBookings() {
     actionWrap.appendChild(profileBtn);
 
     actionCell?.appendChild(actionWrap);
+    trainingManagement.decorate(summaryRow.querySelector('td'),latestBooking?.id);
     tbody.appendChild(summaryRow);
     tbody.appendChild(detailRow);
   });
@@ -10633,6 +10646,7 @@ function renderParticipants() {
       participantTableBody.appendChild(separator);
       lastTableStatusGroup = statusGroup;
     }
+    trainingManagement.decorate(row.querySelector('td'),booking?.id);
     participantTableBody.appendChild(row);
 
     const mobileStatusLabel = isDropInParticipant
@@ -10799,6 +10813,7 @@ function renderParticipants() {
       participantCards.appendChild(separator);
       lastCardStatusGroup = statusGroup;
     }
+    trainingManagement.decorate(card.querySelector('h3')?.parentElement,booking?.id);
     participantCards.appendChild(card);
   });
 }
@@ -12295,7 +12310,7 @@ function getSeasonBookingAttendanceSummary(booking, participant) {
     if (!course) {
       return false;
     }
-    return relevantWeekdays.has(normalizeWeekdayLabel(course.weekday));
+    return trainingManagement.allows(booking,session.session_date,course.id) && (trainingManagement.hasDayChanges(booking.id) || relevantWeekdays.has(normalizeWeekdayLabel(course.weekday)));
   });
 
   if (booking.start_date) {
@@ -12669,6 +12684,7 @@ function getAttendanceStandaloneFocusSession(courseId = null) {
 }
 
 function bookingAppliesToSessionDate(booking, sessionDate) {
+  if(booking?.id && sessionDate && !trainingManagement.allows(booking,sessionDate,null))return false;
   if (!booking?.start_date || !sessionDate) {
     return true;
   }
@@ -12720,7 +12736,7 @@ function getAttendanceParticipantsForCourse(courseId, sessionId = null) {
       return false;
     }
     const booking = getParticipantSeasonBooking(participant);
-    return bookingAppliesToSessionDate(booking, activeSessionDate);
+    return bookingAppliesToSessionDate(booking, activeSessionDate) && trainingManagement.allows(booking,activeSessionDate,courseId);
   });
   const rosterIds = new Set(roster.map((participant) => participant.id));
 
@@ -14640,6 +14656,7 @@ function getAvailableSections({ connected, loggedIn, appUnlocked }) {
   }
 
   if (appUnlocked) {
+    sections.push('#capacityPanel');
     if (isAdmin()) {
       sections.push(
         "#todayPanel",
@@ -14687,6 +14704,7 @@ function getNavigationSections(availableSections, { connected, loggedIn, appUnlo
   }
 
   return availableSections.filter((sectionId) => [
+    '#capacityPanel',
     "#sessionPanel",
     "#todayPanel",
     "#campusPanel",

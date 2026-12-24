@@ -1,0 +1,7 @@
+node_modules/
+.env*
+.vercel/
+.pnpm-store/
+.local-backups/
+.local-tools/
+.push-secrets

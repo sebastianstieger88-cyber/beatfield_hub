@@ -6,6 +6,10 @@
     "api/push-reminders.js": { "maxDuration": 60 },
     "api/wix-webhook.js": { "maxDuration": 60 },
     "api/wix-import.js": { "maxDuration": 60 },
+    "api/wix-permanent.js": { "maxDuration": 60 },
+    "api/wix-payment-webhook.js": { "maxDuration": 60 },
+    "api/wix-member-reconcile.js": { "maxDuration": 60 },
+    "api/training-management.js": { "maxDuration": 60 },
     "api/wix-beatout.js": { "maxDuration": 60 }
   }
 }

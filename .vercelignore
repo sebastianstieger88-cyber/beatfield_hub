@@ -3,5 +3,9 @@
 .env*
 tests
 scripts
+.local-tools
+.local-backups
+supabase
+wix
 *.sql
 *.md

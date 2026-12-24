@@ -1,0 +1,19 @@
+.permanent-plans { color:#173b2d; background:#fff; }
+.permanent-content { padding:16px; }
+.permanent-form { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:14px; align-items:end; margin:18px 0; }
+.permanent-form label { display:grid; gap:6px; color:#173b2d; font-weight:650; }
+.permanent-form input,.permanent-form select { min-width:0; width:100%; min-height:44px; color:#173b2d; background:#fff; }
+.permanent-form input[type=checkbox] { width:24px; }
+.permanent-plans pre { white-space:pre-wrap; overflow-wrap:anywhere; background:#edf5ee; color:#173b2d; border-radius:12px; padding:16px; grid-column:1/-1; max-height:420px; overflow:auto; }
+.permanent-table { overflow-x:auto; margin:16px 0; }
+.permanent-table table { width:100%; border-collapse:collapse; background:#fff; color:#173b2d; }
+.permanent-table th,.permanent-table td { padding:12px; text-align:left; border-bottom:1px solid #c9d8cd; overflow-wrap:anywhere; }
+.permanent-table th { background:#eaf3e9; }
+.permanent-table small { display:block; font-size:12px; }
+.permanent-plans .capacity-green { background:#e4f4e4; color:#154421; }
+.permanent-plans .capacity-yellow { background:#fff1c7; color:#624000; }
+.permanent-plans .capacity-red { background:#ffe5e5; color:#7a1d1d; }
+.permanent-summary { display:flex; flex-wrap:wrap; gap:12px; }
+.permanent-summary p { padding:12px; border-radius:10px; }
+.membership-badge { display:block; width:fit-content; margin:6px 0; background:#e9f5e6 !important; color:#163b2b !important; font-weight:700; }
+@media(max-width:640px) { .permanent-content {padding:8px;} .permanent-table table {min-width:650px;} .permanent-form {grid-template-columns:1fr;} }

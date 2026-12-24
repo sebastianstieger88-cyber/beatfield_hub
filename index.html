@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="de">
 <head>
   <meta charset="UTF-8">
@@ -42,6 +42,7 @@
             <a href="#coursePanel">Kurse</a>
             <a href="#courseListPanel">Kursliste</a>
             <a href="#attendancePanel">Anwesenheit</a>
+            <a href="#capacityPanel">Auslastung & MEMBER</a>
           </div>
         </details>
         <details class="nav-group">
@@ -519,6 +520,10 @@
         </div>
       </section>
 
+      <section class="panel wide hidden permanent-plans" id="capacityPanel">
+        <div class="panel-heading"><div><p class="eyebrow">Training</p><h2>Auslastung & MEMBER</h2></div><button type="button" class="ghost" data-training-refresh>Aktualisieren</button></div>
+        <p data-training-status role="status">Trainingsverwaltung wird beim Laden der Daten geprüft.</p><div data-training-content></div>
+      </section>
       <section class="panel wide hidden" id="wixPanel">
         <div class="panel-heading"><div><p class="eyebrow">Buchungswebseite</p><h2>Wix-Verbindung</h2></div><button type="button" class="ghost" data-wix-refresh>Aktualisieren</button></div>
         <p data-wix-status role="status" aria-live="polite">Verbindung noch nicht geprüft.</p>
@@ -1417,6 +1422,7 @@
     <button id="dismissActionToast" type="button" class="ghost" aria-label="Meldung schließen">Schließen</button>
   </div>
   <script src="config.js"></script>
+  <link rel="stylesheet" href="features/permanent-plans.css">
   <script type="module" src="app.js"></script>
 </body>
 </html>

@@ -94,7 +94,7 @@ export function createWixIntegration({getState,notify,refreshApp}) {
       form.elements.offerId.value='';form.elements.label.value='';notify('Zuordnung gespeichert. Wartende Importe können jetzt erneut geprüft werden.');
     });
   });
-  panel.querySelector('[data-wix-refresh]').addEventListener('click',()=>void perform(async()=>{ const result=await api({kind:'sync'}); notify(result.message); await refreshApp(); }));
+  panel.querySelector('[data-wix-refresh]').addEventListener('click',()=>void perform(async()=>{ let offset=0,applied=0,needsReview=0,failed=0,scanned=0;for(let page=0;page<10000;page++){const result=await api({kind:'sync',offset});applied+=result.applied||0;needsReview+=result.needsReview||0;failed+=result.failed||0;scanned+=result.scanned||0;showStatus(scanned+' Wix-Aufträge geprüft …');if(!result.hasMore)break;if(result.nextOffset<=offset)throw new Error('Wix-Abgleich hat keinen Fortschritt gemacht.');offset=result.nextOffset;if(page===9999)throw new Error('Abgleich noch nicht vollständig: bitte ab Position '+offset+' fortsetzen.');}notify(scanned+' Aufträge geprüft · '+applied+' übernommen · '+needsReview+' zur Prüfung · '+failed+' zur automatischen Wiederholung.');await refreshApp(); }));
   panel.querySelector('#wixManualImport').addEventListener('submit',event=>{
     event.preventDefault();const data=new FormData(event.currentTarget);
     void perform(async()=>{const result=await api({kind:data.get('kind'),id:String(data.get('externalId')).trim()});notify(result.message);await refreshApp();});
