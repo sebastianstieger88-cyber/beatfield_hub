@@ -977,7 +977,7 @@ async function fetchProfile() {
 async function fetchVisibleCourses() {
   let query = state.supabase
     .from("courses")
-    .select("id, name, location, weekday, time, trainer_id, trainer_directory_id")
+    .select("id, name, location, weekday, time, trainer_id, trainer_directory_id, special_date")
     .order("weekday")
     .order("time");
 
@@ -1715,7 +1715,7 @@ async function handleCourseCreate(event) {
         .from("courses")
         .insert(payload);
     const { data, error } = await query
-      .select("id, name, location, weekday, time, trainer_id, trainer_directory_id")
+      .select("id, name, location, weekday, time, trainer_id, trainer_directory_id, special_date")
       .single();
 
     if (error) {
@@ -3801,15 +3801,16 @@ async function handleDropInCreate(event) {
 }
 
 function getSingleBookingLabel(entry) {
-  return ({ egym: "eGYM", hansefit: "Hansefit" })[entry?.booking_provider] || "DROP-IN";
+  return ({ egym: "eGYM", hansefit: "Hansefit", special: "Special · kostenlos" })[entry?.booking_provider] || "DROP-IN";
 }
 
 function getSingleBookingError(draft) {
-  if (!["dropin", "egym", "hansefit"].includes(draft.booking_provider)) return "Bitte einen gültigen Anbieter auswählen.";
+  if (!["dropin", "egym", "hansefit", "special"].includes(draft.booking_provider)) return "Bitte einen gültigen Anbieter auswählen.";
   if (!draft.full_name.trim()) return "Bitte Vor- und Nachnamen eingeben.";
   const session = state.sessions.find((entry) => entry.id === draft.attendance_session_id);
   const course = session && state.courses.find((entry) => entry.id === session.course_id);
   if (!session || !course) return "Bitte einen gültigen Trainingstermin auswählen.";
+  if (Boolean(course.special_date) !== (draft.booking_provider === "special")) return "Bitte kostenlose Specials mit der Buchungsart Special und dem passenden Specialtermin einbuchen.";
   if (!canEditCourse(course)) return "Du kannst nur in deine eigenen Kurse einbuchen.";
   const duplicate = state.dropInBookings.some((entry) => entry.status !== "abgesagt"
     && entry.attendance_session_id === session.id
@@ -3826,6 +3827,10 @@ function openSingleBookingForm(entry = null, sessionId = null) {
     dropInForm.elements.fullName.value = entry.full_name;
     dropInForm.elements.email.value = entry.email || "";
     dropInForm.elements.phone.value = entry.phone || "";
+  }
+  const targetSession = state.sessions.find(session => session.id === sessionId);
+  if (!entry && state.courses.some(course => course.id === targetSession?.course_id && course.special_date)) {
+    dropInForm.elements.bookingProvider.value = "special";
   }
   setActiveSection("#trialsPanel");
   renderDropInSessionSelect(sessionId || "");
@@ -12617,6 +12622,13 @@ function syncCourseFormToSelection() {
 function startCourseEdit(courseId) {
   state.selectedCourseId = courseId;
   state.editingCourseId = courseId;
+  const course = getSelectedCourse();
+  if (course?.special_date) {
+    state.attendanceSeasonId = null;
+    attendanceDate.value = course.special_date;
+    state.attendanceFocusedSessionId = state.sessions.find(session => session.course_id === courseId && session.session_date === course.special_date)?.id || null;
+    state.attendanceStandaloneFocus = null;
+  }
   syncCourseFormToSelection();
 }
 
@@ -13183,6 +13195,8 @@ function isSessionAlignedWithCourse(session) {
   if (!course) {
     return false;
   }
+
+  if (course.special_date) return session.session_date === course.special_date;
 
   const weekdayNumber = getWeekdayNumber(course.weekday);
   if (weekdayNumber === null) {
@@ -14223,6 +14237,7 @@ function getLowAttendanceParticipants(options = {}) {
 }
 
 function getUpcomingCourseDates(course, count) {
+  if (course.special_date) return count > 0 && course.special_date >= getToday() ? [course.special_date] : [];
   const targetWeekday = getWeekdayNumber(course.weekday);
   if (targetWeekday === null) {
     return [];
@@ -14243,6 +14258,7 @@ function getUpcomingCourseDates(course, count) {
 }
 
 function getMonthCourseDates(course, monthValue) {
+  if (course.special_date) return course.special_date.startsWith(monthValue + "-") ? [course.special_date] : [];
   const targetWeekday = getWeekdayNumber(course.weekday);
   if (targetWeekday === null) {
     return [];
@@ -14377,7 +14393,7 @@ function getCourseAttendanceAverage(courseId, options = {}) {
 function getNextCourseForToday() {
   const todayWeekday = normalizeWeekdayLabel(new Date().toLocaleDateString("de-DE", { weekday: "long" }));
   const todayCourses = state.courses
-    .filter((course) => normalizeWeekdayLabel(course.weekday) === todayWeekday)
+    .filter((course) => normalizeWeekdayLabel(course.weekday) === todayWeekday && (!course.special_date || course.special_date === getToday()))
     .sort((left, right) => String(left.time || "").localeCompare(String(right.time || "")));
 
   if (!todayCourses.length) {
@@ -15432,6 +15448,7 @@ function buildSeasonSessionPayload(startDate, endDate, seasonId = null, explicit
     : null;
 
   state.courses.forEach((course) => {
+    if (course.special_date) return;
     const weekdayNumber = getWeekdayNumber(course.weekday);
     if (weekdayNumber === null) {
       return;
@@ -15675,6 +15692,10 @@ function syncAttendanceDateWithSeasonSessions() {
 
   const course = getSelectedCourse();
   const season = getSelectedSeason();
+  if (course?.special_date) {
+    attendanceDate.value = course.special_date;
+    return;
+  }
   if (!course || !season) {
     return;
   }

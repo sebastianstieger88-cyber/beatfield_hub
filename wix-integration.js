@@ -4,7 +4,7 @@ const PACKAGES = [
   ['beat-mi-sa','2x BEAT',['Mittwoch','Samstag']],['repeat','3x REPEAT',['Montag','Mittwoch','Samstag']],
 ];
 const escape = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const labels={season:'Season-Paket',dropin:'DROP-IN',trial:'Probetraining',egym:'eGYM',hansefit:'Hansefit',covered:'Durch Season abgedeckt'};
+const labels={season:'Season-Paket',dropin:'DROP-IN',trial:'Probetraining',egym:'eGYM',hansefit:'Hansefit',special:'Special · kostenlos',covered:'Durch Season abgedeckt'};
 const statuses={pending:'Zuordnung fehlt',imported:'Übernommen',canceled:'Storniert',ignored:'Ohne neuen Eintrag',review:'Bitte prüfen'};
 
 export function createWixIntegration({getState,notify,refreshApp}) {

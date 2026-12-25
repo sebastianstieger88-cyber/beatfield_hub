@@ -536,7 +536,7 @@
             <label><span>Wix-Preisplan-ID / Service-ID</span><input name="offerId" required pattern="[a-fA-F0-9\-]{36}" placeholder="ID aus Wix"></label>
             <label data-wix-season><span>Season</span><select name="seasonId" required></select></label>
             <label data-wix-package><span>Paket und Trainingstage</span><select name="packagePreset"></select></label>
-            <label data-wix-type class="hidden"><span>Buchungsart</span><select name="bookingType"><option value="dropin">DROP-IN</option><option value="trial">Probetraining</option><option value="egym">eGYM</option><option value="hansefit">Hansefit</option><option value="covered">Bereits durch Season abgedeckt</option></select></label>
+            <label data-wix-type class="hidden"><span>Buchungsart</span><select name="bookingType"><option value="dropin">DROP-IN</option><option value="trial">Probetraining</option><option value="egym">eGYM</option><option value="hansefit">Hansefit</option><option value="special">Special · kostenlos</option><option value="covered">Bereits durch Season abgedeckt</option></select></label>
           </div>
           <fieldset><legend>Zugehörige Kurse in BEATFIELD</legend><div data-wix-courses class="stack"></div></fieldset>
           <div class="form-actions"><button class="primary" type="submit">Zuordnung speichern</button></div>
@@ -641,7 +641,7 @@
               <select name="bookingProvider" required>
                 <option value="dropin">DROP-IN</option>
                 <option value="egym">eGYM</option>
-                <option value="hansefit">Hansefit</option>
+                <option value="hansefit">Hansefit</option><option value="special">Special · kostenlos</option>
               </select>
             </label>
             <label>
@@ -670,7 +670,7 @@
                 <option value="all">Alle Anbieter</option>
                 <option value="dropin">DROP-IN</option>
                 <option value="egym">eGYM</option>
-                <option value="hansefit">Hansefit</option>
+                <option value="hansefit">Hansefit</option><option value="special">Special · kostenlos</option>
               </select>
             </label>
             <button id="toggleArchivedDropInsBtn" type="button" class="ghost">Archiv anzeigen</button>

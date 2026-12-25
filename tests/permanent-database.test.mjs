@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
 import {PGlite} from '@electric-sql/pglite';
 const migrationDir=new URL('../supabase/migrations/',import.meta.url);
-const migration=readdirSync(migrationDir).filter(name=>name.endsWith('.sql')).sort().map(name=>readFileSync(new URL(name,migrationDir),'utf8')).join('\n');
+// This membership-only fixture omits the legacy importer/mapping schema.
+// Free-special integration is verified against the full legacy schema separately.
+const migration=readdirSync(migrationDir).filter(name=>name.endsWith('.sql')&&!name.endsWith('_free_special_sessions.sql')).sort().map(name=>readFileSync(new URL(name,migrationDir),'utf8')).join('\n');
 const db=await PGlite.create();
 await db.exec(`
 create role anon; create role authenticated; create role service_role bypassrls;
