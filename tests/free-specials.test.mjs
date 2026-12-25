@@ -25,3 +25,11 @@ test('free special attendance cannot inflate actual revenue',()=>{
  vm.runInNewContext(source.slice(start,end)+'\nrenderActualRevenue();',scope);
  assert.match(cards.innerHTML,/0.00/);assert.doesNotMatch(cards.innerHTML,/255.00/);
 });
+
+test('season dates exclude an independent Special inside the regular Season window',()=>{
+ const dates=['2027-01-04','2027-01-06','2027-01-09','2027-01-11','2027-01-13','2027-01-16','2027-01-18','2027-01-20','2027-01-23','2027-01-25','2027-01-27','2027-01-30'];
+ const scope=vm.createContext({state:{seasons:[{id:'new-year',start_date:'2027-01-04',end_date:'2027-01-31'}],courses:[{id:'regular'},{id:'free-special',special_date:'2027-01-10'}],sessions:[...dates.map((date,i)=>({id:String(i),course_id:'regular',season_id:'new-year',session_date:date})),{id:'special-session',course_id:'free-special',season_id:null,session_date:'2027-01-10'}]},isSessionAlignedWithCourse:()=>true});
+ vm.runInContext(['getSeasonSessions','getSeasonTrainingDates'].map(extract).join('\n'),scope);
+ assert.deepEqual(Array.from(scope.getSeasonTrainingDates('new-year')),dates);
+ assert.equal(scope.getSeasonSessions('new-year').length,12);
+});

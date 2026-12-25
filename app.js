@@ -13215,13 +13215,16 @@ function getSeasonSessions(seasonId) {
 
   const merged = new Map();
 
-  state.sessions
+  const regularSessions = state.sessions.filter((session) =>
+    !state.courses.find((course) => course.id === session.course_id)?.special_date);
+
+  regularSessions
     .filter((session) => session.season_id === seasonId && isSessionAlignedWithCourse(session))
     .forEach((session) => {
       merged.set(session.id, session);
     });
 
-  state.sessions
+  regularSessions
     .filter((session) => {
       return session.session_date >= season.start_date
         && session.session_date <= season.end_date
