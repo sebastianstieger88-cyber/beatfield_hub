@@ -1,3 +1,4 @@
+import {memberReviewResponse} from '../lib/member-review-api.js';
 import {wixSettings,requireAdmin,dbRequest,wixRequest,validId,WixError,wixRespondError} from '../lib/wix-server.js';
 import {permanentContext,processPermanentOrder,permanentEnabled} from '../lib/permanent-wix-server.js';
 import {berlinDate,normalizeDays,PlanReview} from '../lib/permanent-plans.js';
@@ -9,6 +10,7 @@ export default async function handler(req,res) {
   if (!['GET','POST'].includes(req.method)) {res.setHeader('Allow','GET, POST');return res.status(405).end();}
   try {
     const env = wixSettings(); const actor = await requireAdmin(req,env);
+    if(new URL(req.url,'http://localhost').searchParams.get('view')==='member-review')return res.status(200).json(await memberReviewResponse(req,env));
     if (req.method === 'GET') {
       const context = await permanentContext(env);
       const reviews = await dbRequest(env,`wix_plan_reviews?site_id=eq.${env.WIX_SITE_ID}&order=updated_at.desc&limit=100`);

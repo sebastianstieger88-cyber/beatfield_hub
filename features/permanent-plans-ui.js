@@ -1,7 +1,9 @@
+import {createMemberReviewUI} from './member-review-ui.js';
 const escape = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const options = rows => rows.map(([value,label])=>`<option value="${escape(value)}">${escape(label)}</option>`).join('');
 const labels={confirmed:'BESTÄTIGT',reserved:'VORGEMERKT',payment_pending:'ZAHLUNG AUSSTEHEND',canceled:'GEKÜNDIGT',review:'PRÜFUNG ERFORDERLICH'};
 export function createPermanentPlansUI({getState,notify}) {
+  const memberReviewUI=createMemberReviewUI({getState,notify});
   const host=document.createElement('details');host.className='booking-optional permanent-plans';
   host.innerHTML=`<summary>Dauerhafte Preispläne & Auslastung · Vorschau</summary><div class="permanent-content"><p role="status" data-permanent-status>Noch nicht geladen.</p><button type="button" class="ghost" data-load>Vorschau laden</button><div data-content></div></div>`;
   document.querySelector('#wixPanel')?.append(host);
@@ -97,5 +99,5 @@ export function createPermanentPlansUI({getState,notify}) {
     if(error)throw new Error(error.message);notify('Gespeichert.');await load();
   });});
   host.addEventListener('toggle',()=>{if(host.open&&!context)void perform(load);});
-  return {render(){const current=getState().session?.user?.id;if(current!==user){user=current;context=null;verifiedPlan=null;host.open=false;host.querySelector('[data-content]').replaceChildren();host.querySelector('[data-permanent-status]').textContent='Noch nicht geladen.';}}};
+  return {render(){memberReviewUI.render();const current=getState().session?.user?.id;if(current!==user){user=current;context=null;verifiedPlan=null;host.open=false;host.querySelector('[data-content]').replaceChildren();host.querySelector('[data-permanent-status]').textContent='Noch nicht geladen.';}}};
 }

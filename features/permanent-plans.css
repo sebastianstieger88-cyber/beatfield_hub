@@ -16,4 +16,15 @@
 .permanent-summary { display:flex; flex-wrap:wrap; gap:12px; }
 .permanent-summary p { padding:12px; border-radius:10px; }
 .membership-badge { display:block; width:fit-content; margin:6px 0; background:#e9f5e6 !important; color:#163b2b !important; font-weight:700; }
+.member-review-list {list-style:none;padding:0;margin:16px 0;border:1px solid #c9d8cd;border-radius:12px;overflow:hidden;background:#fff;color:#173b2d;}
+.member-review-row {display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.6fr) minmax(120px,.6fr);gap:18px;padding:18px;border-bottom:1px solid #d5e0d8;align-items:start;}
+.member-review-row:last-child {border-bottom:0;}
+.member-review-row small {display:block;margin-top:6px;overflow-wrap:anywhere;color:#40594b;font-size:14px;}
+.member-review-row p {margin:8px 0;color:#173b2d;}
+.member-review-badge {display:inline-block;background:#fff0c2;color:#593d00;padding:5px 10px;border-radius:8px;font-weight:700;}
+.member-review-badge[data-state=confirmed] {background:#dff2df;color:#174321;}
+.member-review-badge[data-state=failed],.member-review-badge[data-state=refunded] {background:#ffe5e5;color:#721b1b;}
+.member-review-row button {margin-top:10px;min-height:44px;}
+.member-review-empty,.member-review-result {padding:16px;color:#173b2d;background:#f0f6ef;overflow-wrap:anywhere;}
+@media(max-width:640px) {.member-review-row {grid-template-columns:1fr;gap:12px;}.member-review .permanent-form {grid-template-columns:1fr;}.member-review-row button {width:100%;}}
 @media(max-width:640px) { .permanent-content {padding:8px;} .permanent-table table {min-width:650px;} .permanent-form {grid-template-columns:1fr;} }
