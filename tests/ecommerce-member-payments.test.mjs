@@ -67,3 +67,22 @@ test('signed eCommerce notice still requires authoritative resolution and reject
  const f=fixture();f.notice=notice;assert.equal(ecommerceMemberPayment(f).order_id,id(2));
  await assert.rejects(verifyPaymentWebhook(token,{...env,WIX_WEBHOOK_INSTANCE_ID:'other-instance'}),/Installation/);
 });
+
+test('automatic resolver respects Wix maximum 50 and finds contract beyond the first page',async()=>{
+ const f=fixture(),offsets=[];
+ const fetcher=async(url,options)=>{
+  assert.equal(options.method,'GET');const u=new URL(url),path=u.pathname;let response;
+  if(path==='/ecom/v1/orders/'+id(6))response={order:f.ecommerce};
+  else if(path==='/ecom/v1/payments/orders/'+id(6))response={orderTransactions:f.transactions};
+  else if(path==='/ecom/subscription-contracts/v1/subscription-contracts/'+id(7))response={subscriptionContract:f.contract};
+  else if(path==='/pricing-plans/v2/orders/'+id(2))response={order:f.order};
+  else if(path==='/pricing-plans/v2/orders'){
+   assert.equal(u.searchParams.get('limit'),'50');assert.equal(u.searchParams.get('planIds'),id(3));
+   const offset=Number(u.searchParams.get('offset'));offsets.push(offset);
+   response={orders:offset===0?Array.from({length:50},(_,i)=>({...f.order,id:id(100+i),subscriptionId:id(900)})):[f.order]};
+  }else throw Error('Unexpected request');
+  return new Response(JSON.stringify(response));
+ };
+ const payment=await resolveEcommerceMemberPayment({WIX_SITE_ID:id(1),WIX_API_KEY:'synthetic'},{ecommerceOrderId:id(6)},{fetcher});
+ assert.equal(payment.status,'paid');assert.equal(payment.order_id,id(2));assert.deepEqual(offsets,[0,50]);
+});
