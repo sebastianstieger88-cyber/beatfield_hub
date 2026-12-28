@@ -1,0 +1,190 @@
+{
+  "rules": [
+    {
+      "id": "32f9cd61-fa35-4fcc-86a5-dcce1fc353fb",
+      "label": "TRAIN FLEX · Brüggen",
+      "model": "FLEX",
+      "active": false,
+      "form_id": "e1541594-73fd-4263-9eee-a8a930e6a4dd",
+      "site_id": "80cb1b80-5d9e-4b21-9244-92874f17eec8",
+      "offer_id": "3dbd8895-e73d-4fe5-a162-a3a2751c00f4",
+      "field_key": "an_welchem_tag_moechtest_du_trainieren",
+      "created_at": "2026-12-25T19:37:39.745471+00:00",
+      "day_source": "form",
+      "fixed_days": null,
+      "valid_from": "2027-01-02",
+      "location_id": "fdd4878f-f945-4fa6-9706-c25333bb34c8",
+      "valid_until": null,
+      "verified_at": "2026-12-26T21:37:51.032358+00:00",
+      "package_type": "1x TRAIN",
+      "price": 49
+    },
+    {
+      "id": "82022e07-9645-4203-b2ff-8900ee1c0f1c",
+      "label": "TRAIN MEMBER · Brüggen",
+      "model": "MEMBER",
+      "active": true,
+      "form_id": "e1541594-73fd-4263-9eee-a8a930e6a4dd",
+      "site_id": "80cb1b80-5d9e-4b21-9244-92874f17eec8",
+      "offer_id": "24c56453-a340-4ea7-984c-8486cbbe2700",
+      "field_key": "an_welchem_tag_moechtest_du_trainieren",
+      "created_at": "2026-12-25T19:37:39.745471+00:00",
+      "day_source": "form",
+      "fixed_days": null,
+      "valid_from": "2027-01-02",
+      "location_id": "fdd4878f-f945-4fa6-9706-c25333bb34c8",
+      "valid_until": null,
+      "verified_at": "2026-12-26T21:37:51.032358+00:00",
+      "package_type": "1x TRAIN",
+      "price": 49
+    },
+    {
+      "id": "4c9fd8cd-d6aa-4aee-8adb-219b8cc6ae73",
+      "label": "BEAT FLEX · Brüggen",
+      "model": "FLEX",
+      "active": false,
+      "form_id": "87ea24ef-5b50-4c99-8b30-5616000fd652",
+      "site_id": "80cb1b80-5d9e-4b21-9244-92874f17eec8",
+      "offer_id": "217406ff-be39-43b9-af57-1c9dba59e43e",
+      "field_key": "an_welchen_tagen_moechtest_du_trainieren_1",
+      "created_at": "2026-12-25T19:37:39.745471+00:00",
+      "day_source": "form",
+      "fixed_days": null,
+      "valid_from": "2027-01-02",
+      "location_id": "fdd4878f-f945-4fa6-9706-c25333bb34c8",
+      "valid_until": null,
+      "verified_at": "2026-12-26T21:37:51.032358+00:00",
+      "package_type": "2x BEAT",
+      "price": 79
+    },
+    {
+      "id": "65b74b38-d441-493c-b22e-b2428ecb6aa2",
+      "label": "BEAT MEMBER · Brüggen",
+      "model": "MEMBER",
+      "active": false,
+      "form_id": "87ea24ef-5b50-4c99-8b30-5616000fd652",
+      "site_id": "80cb1b80-5d9e-4b21-9244-92874f17eec8",
+      "offer_id": "b410c0cd-6f64-4850-80f3-967a5e6ed846",
+      "field_key": "an_welchen_tagen_moechtest_du_trainieren_1",
+      "created_at": "2026-12-25T19:37:39.745471+00:00",
+      "day_source": "form",
+      "fixed_days": null,
+      "valid_from": "2027-01-02",
+      "location_id": "fdd4878f-f945-4fa6-9706-c25333bb34c8",
+      "valid_until": null,
+      "verified_at": "2026-12-26T21:37:51.032358+00:00",
+      "package_type": "2x BEAT",
+      "price": 79
+    },
+    {
+      "id": "816a796f-47b6-4b11-a8a5-0f6335db6225",
+      "label": "REPEAT FLEX · Brüggen",
+      "model": "FLEX",
+      "active": false,
+      "form_id": null,
+      "site_id": "80cb1b80-5d9e-4b21-9244-92874f17eec8",
+      "offer_id": "4f872f53-85c0-4c8c-a492-0343153b0975",
+      "field_key": null,
+      "created_at": "2026-12-25T19:37:39.745471+00:00",
+      "day_source": "fixed",
+      "fixed_days": [
+        "Montag",
+        "Mittwoch",
+        "Samstag"
+      ],
+      "valid_from": "2027-01-02",
+      "location_id": "fdd4878f-f945-4fa6-9706-c25333bb34c8",
+      "valid_until": null,
+      "verified_at": "2026-12-26T21:37:51.032358+00:00",
+      "package_type": "3x REPEAT",
+      "price": 99
+    },
+    {
+      "id": "1a74f5cc-efa2-43d6-82c1-38621822aa1a",
+      "label": "REPEAT MEMBER · Brüggen",
+      "model": "MEMBER",
+      "active": false,
+      "form_id": null,
+      "site_id": "80cb1b80-5d9e-4b21-9244-92874f17eec8",
+      "offer_id": "674b5b40-e525-41c3-93bd-b769810bbdd5",
+      "field_key": null,
+      "created_at": "2026-12-25T19:37:39.745471+00:00",
+      "day_source": "fixed",
+      "fixed_days": [
+        "Montag",
+        "Mittwoch",
+        "Samstag"
+      ],
+      "valid_from": "2027-01-02",
+      "location_id": "fdd4878f-f945-4fa6-9706-c25333bb34c8",
+      "valid_until": null,
+      "verified_at": "2026-12-26T21:37:51.032358+00:00",
+      "package_type": "3x REPEAT",
+      "price": 99
+    }
+  ],
+  "courses": [
+    {
+      "id": "5e96908b-52b9-4276-a555-b7b6aa41f1e9",
+      "name": "BEATFIELD - Mittwochs",
+      "time": "18:00",
+      "weekday": "Mittwoch",
+      "location": "Brüggen",
+      "created_at": "2026-09-15T16:59:58.001215+00:00",
+      "trainer_id": null,
+      "location_id": "fdd4878f-f945-4fa6-9706-c25333bb34c8",
+      "special_date": null,
+      "capacity_override": null,
+      "trainer_directory_id": null
+    },
+    {
+      "id": "eef8a76c-9206-4671-8dfb-f52ed1c3640c",
+      "name": "BEATFIELD - Montags",
+      "time": "18:00",
+      "weekday": "Montag",
+      "location": "Brüggen",
+      "created_at": "2026-09-15T16:59:58.001215+00:00",
+      "trainer_id": null,
+      "location_id": "fdd4878f-f945-4fa6-9706-c25333bb34c8",
+      "special_date": null,
+      "capacity_override": null,
+      "trainer_directory_id": null
+    },
+    {
+      "id": "ad3a1936-0ddb-4edc-b425-00f57715f98f",
+      "name": "BEATFIELD - Samstags",
+      "time": "09:30",
+      "weekday": "Samstag",
+      "location": "Brüggen",
+      "created_at": "2026-09-15T16:59:58.001215+00:00",
+      "trainer_id": null,
+      "location_id": "fdd4878f-f945-4fa6-9706-c25333bb34c8",
+      "special_date": null,
+      "capacity_override": null,
+      "trainer_directory_id": null
+    }
+  ],
+  "seasons": [
+    {
+      "id": "128575bc-8586-4fb4-81c8-c3911984d982",
+      "name": "Neujahrs-Season",
+      "status": "geplant",
+      "end_date": "2027-01-29",
+      "created_at": "2026-12-25T19:37:39.745471+00:00",
+      "start_date": "2027-01-02"
+    },
+    {
+      "id": "56e60625-51a2-4893-b6c5-a071430d371e",
+      "name": "Februar-Season",
+      "status": "geplant",
+      "end_date": "2027-02-26",
+      "created_at": "2026-12-28T17:14:42.800405+00:00",
+      "start_date": "2027-01-30"
+    }
+  ],
+  "job": {
+    "active": true,
+    "schedule": "*/5 * * * *"
+  },
+  "import_jobs": null
+}
