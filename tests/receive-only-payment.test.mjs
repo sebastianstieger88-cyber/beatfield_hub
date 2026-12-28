@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import {PGlite} from '@electric-sql/pglite';
 import {generateKeyPair,exportSPKI,SignJWT} from 'jose';
 import {receiveOnlyPayment,captureTarget} from '../lib/receive-only-payment.js';
+import {createPaymentWebhookHandler} from '../api/wix-payment-webhook.js';
 test('capture verifies exact purchase and signature, minimizes data and fails closed',async()=>{
  const keys=await generateKeyPair('RS256'),publicKey=await exportSPKI(keys.publicKey);
  const event={id:'11111111-1111-4111-8111-111111111111',eventTime:'2026-12-26T21:48:50Z',wixAppId:'1380b703-ce81-ff05-f115-39571d94dfcd',eventType:'TRANSACTION_STATUS_CHANGED',transactionStatusChangedEvent:{order:{id:captureTarget.cashierOrderId,wixAppOrderId:captureTarget.orderId,billingAddress:{private:'address'}},transaction:{id:captureTarget.transactionId,status:'APPROVED',amount:{amount:49,currency:'EUR'},contact:{private:'email'}}}};
@@ -18,7 +19,17 @@ test('capture verifies exact purchase and signature, minimizes data and fails cl
  await assert.rejects(receiveOnlyPayment(await sign(event),{...options,now:Date.parse('2026-12-31T00:00:00Z')}),e=>e.status===503);
  await assert.rejects(receiveOnlyPayment(await sign(event),{...options,persist:async()=>{throw new Error('storage unavailable');}}),/storage/);
  assert.equal(rows.length,1);
- assert.doesNotMatch(readFileSync(new URL('../api/wix-payment-webhook.js',import.meta.url),'utf8'),/reconcilePending|waitUntil|resolveEcommerce|wix_receive_member_payment/);
+ assert.doesNotMatch(readFileSync(new URL('../lib/receive-only-payment.js',import.meta.url),'utf8'),/reconcilePending|waitUntil|resolveEcommerce|wix_receive_member_payment/);
+});
+
+test('HTTP handler retains capture-only behavior even with stale enabled host flags',async()=>{
+ let captures=0,automatic=0;
+ const handler=createPaymentWebhookHandler({getEnv:()=>({WIX_MEMBER_PAYMENTS_ENABLED:'true',WIX_PERMANENT_PLANS_ENABLED:'true'}),
+  capture:async(raw,{env})=>{captures++;assert.equal(raw,'signed');assert.equal(env.WIX_MEMBER_PAYMENTS_ENABLED,'false');return {status:'captured-isolated'};},
+  receive:async()=>{automatic++;},run:async()=>{automatic++;},schedule:()=>{automatic++;}});
+ const req={method:'POST',async *[Symbol.asyncIterator](){yield Buffer.from('signed');}};
+ const res={setHeader(){},status(s){this.code=s;return this;},json(v){this.body=v;}};
+ await handler(req,res);assert.equal(res.code,200);assert.equal(res.body.status,'captured-isolated');assert.equal(captures,1);assert.equal(automatic,0);
 });
 test('journal persists once, rejects conflicts, hides data and RPC from frontend roles',async()=>{
  const db=await PGlite.create();
