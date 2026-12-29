@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {ecommerceMemberPayment,resolveEcommerceMemberPayment} from '../lib/ecommerce-member-payments.js';
+import {ecommerceMemberPayment,resolveEcommerceMemberPayment,discoverPlanPayment} from '../lib/ecommerce-member-payments.js';
 import {PRICING_PLANS_APP,ECOMMERCE_PAYMENTS_APP,PAYMENT_EVENT,verifyPaymentWebhook} from '../lib/wix-member-payments.js';
 import {generateKeyPair,exportSPKI,SignJWT} from 'jose';
 const id=n=>`81000000-0000-4000-8000-${String(n).padStart(12,'0')}`;
@@ -8,6 +8,43 @@ const fixture=()=>({siteId:id(1),order:{id:id(2),planId:id(3),onEcom:true,type:'
  ecommerce:{id:id(6),status:'APPROVED',paymentStatus:'PAID',currency:'EUR',priceSummary:{total:{amount:'49.00'}},lineItems:[{quantity:1,catalogReference:{appId:PRICING_PLANS_APP,catalogItemId:id(3),options:{type:'PLAN',planOptions:{submissionId:id(5)}}},subscriptionInfo:{id:id(7),cycleNumber:1}}]},
  contract:{id:id(7),billingSubscriptionId:id(4),status:'PENDING',subscriptionSettings:{frequency:'WEEK',interval:4,autoRenewal:true,startDate:'2027-01-01T23:00:00Z'}},
  transactions:{orderId:id(6),refunds:[],payments:[{id:id(8),amount:{amount:'49.00'},updatedDate:'2026-12-26T21:48:52Z',regularPaymentDetails:{status:'APPROVED',gatewayTransactionId:id(9),paymentOrderId:id(10),chargebacks:[]}}]}});
+
+const refundedFixture=()=>{
+ const f=fixture();f.order.status='CANCELED';f.contract.status='CANCELED';f.ecommerce.paymentStatus='FULLY_REFUNDED';
+ f.transactions.payments[0].regularPaymentDetails.status='REFUNDED';
+ f.transactions.payments[0].updatedDate='2026-12-28T20:20:55.204Z';
+ f.transactions.refunds=[{id:id(80),createdDate:'2026-12-28T20:20:49Z',summary:{pending:false,refunded:{amount:'49'}},transactions:[{paymentId:id(8),refundStatus:'SUCCEEDED',amount:{amount:'49'}}]}];
+ return f;
+};
+test('authenticated full refund survives cancellation and a replayed paid notice without inventing a webhook',()=>{
+ const f=refundedFixture(),a=ecommerceMemberPayment(f);
+ assert.equal(a.status,'refunded');assert.equal(a.refunded_amount,49);assert.equal(a.event_id,id(80));
+ f.notice={ecommerce_order_id:id(6),cashier_order_id:id(10),transaction_id:id(9),event_id:id(11),event_time:'2026-12-26T21:48:52Z',amount:49,currency:'EUR',status:'paid'};
+ assert.deepEqual(ecommerceMemberPayment(f),a);assert.deepEqual(ecommerceMemberPayment(f),a);
+});
+test('full refund requires exact transaction, successful total and authoritative refunded state',()=>{
+ for(const change of [f=>f.transactions.refunds[0].transactions[0].paymentId=id(99),f=>f.transactions.refunds[0].transactions[0].refundStatus='PENDING',f=>f.transactions.refunds[0].summary.pending=true,f=>f.transactions.refunds[0].summary.refunded.amount='40',f=>f.transactions.refunds[0].transactions[0].amount.amount='40',f=>f.transactions.payments[0].regularPaymentDetails.status='APPROVED',f=>f.contract.billingSubscriptionId=id(99),f=>f.ecommerce.currency='USD',f=>f.transactions.payments.push(f.transactions.payments[0])]){
+  const f=refundedFixture();change(f);assert.throws(()=>ecommerceMemberPayment(f));
+ }
+});
+test('FLEX authenticated payment needs a single nonrenewing four-week contract',()=>{
+ const f=fixture();f.model='FLEX';delete f.order.pricing.subscription;f.order.pricing.singlePaymentForDuration={count:4,unit:'WEEK'};
+ Object.assign(f.contract.subscriptionSettings,{autoRenewal:false,billingCycles:1});
+ assert.equal(ecommerceMemberPayment(f).status,'paid');f.contract.subscriptionSettings.autoRenewal=true;
+ assert.throws(()=>ecommerceMemberPayment(f));
+});
+test('API discovery binds buyer plan cycle and submission, rejects ambiguity and makes only a read search',async()=>{
+ const f=fixture(),env={WIX_SITE_ID:f.siteId,WIX_API_KEY:'synthetic'};f.order.buyer={memberId:id(15)};
+ const read=items=>async(url,options)=>{
+  assert.equal(new URL(url).pathname,'/ecom/v1/orders/search');assert.equal(options.method,'POST');
+  const {search}=JSON.parse(options.body);assert.equal(search.filter['buyerInfo.memberId'],id(15));
+  return new Response(JSON.stringify({orders:items,metadata:{hasNext:false}}));
+ };
+ assert.equal(await discoverPlanPayment(env,{order:f.order,model:'MEMBER'},{fetcher:read([])}),null);
+ const wrong=structuredClone(f.ecommerce);wrong.lineItems[0].catalogReference.options.planOptions.submissionId=id(77);
+ assert.equal(await discoverPlanPayment(env,{order:f.order,model:'MEMBER'},{fetcher:read([wrong])}),null);
+ await assert.rejects(discoverPlanPayment(env,{order:f.order,model:'MEMBER'},{fetcher:read([f.ecommerce,f.ecommerce])}),/Mehrere passende/);
+});
 
 test('signed negative updates require exact API corroboration and never become paid evidence',()=>{
  for(const [status,apiStatus] of [['pending','PENDING'],['failed','DECLINED'],['refunded','REFUNDED'],['review','PARTIALLY_REFUNDED']]){

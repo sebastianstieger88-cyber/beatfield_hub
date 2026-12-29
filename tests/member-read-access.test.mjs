@@ -23,3 +23,12 @@ test('missing secret keeps current access; mismatched installation and invalid t
  assert.throws(()=>memberReadFetcher({...env,WIX_MEMBER_READ_INSTANCE_ID:order},transport),e=>e.status===503);
  await assert.rejects(memberReadFetcher(env,transport)(`https://www.wixapis.com/ecom/v1/orders/${order}`,{method:'GET'}),e=>e.status===502);
 });
+test('OAuth permits the read-only order-search POST but no payment or refund mutation',async()=>{
+ let calls=0;
+ const read=memberReadFetcher(env,async(url)=>{calls++;return new Response(JSON.stringify(url.endsWith('/oauth2/token')?{access_token:'synthetic-access-token-with-length'}:{}));});
+ await read('https://www.wixapis.com/ecom/v1/orders/search',{method:'POST',body:JSON.stringify({search:{cursorPaging:{limit:50}}})});
+ assert.equal(calls,2);
+ for(const path of ['/ecom/v1/payments/refund','/ecom/v1/orders','/ecom/v1/orders/search?write=true'])
+  await assert.rejects(read('https://www.wixapis.com'+path,{method:'POST',body:'{}'}),e=>e.status===403);
+ assert.equal(calls,2);
+});

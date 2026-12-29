@@ -1,0 +1,23 @@
+{
+  "checkedAt": "2026-12-29T06:15:01.227Z",
+  "scope": "isolated PGlite, exported production schema, stored Wix snapshots and synthetic signed notices; no network",
+  "passed": 12,
+  "checks": [
+    "hard release policy disables receive and retry before external calls",
+    "invalid signatures write nothing; storage outage is never acknowledged; valid notices persist once; conflicting replay rejected",
+    "Wix outage persists pending notice and backoff without enrollment",
+    "authenticated scheduler resolves eCommerce notice through journal, worker, SQL and four course dates",
+    "repeated scheduler cannot duplicate payment, participant or booking",
+    "exclusive leases recover after crashes; stale completion cannot win",
+    "unresolvable contract remains visible for review without guessed mapping",
+    "missing refund webhook recovered by scheduled authenticated reads after cancellation; all four Mondays blocked, net revenue zero, existing attendance and BEAT-OUT history retained",
+    "repeated real-refund-ID reconciliation creates no duplicate events, bookings or participants and cannot subtract twice",
+    "frontend roles cannot read inbox or invoke write/claim RPCs",
+    "actual FLEX purchase snapshot: missing payment webhook recovered, correct four Montag dates, 49 EUR, no duplicate on retry",
+    "actual MEMBER purchase snapshot: missing payment webhook recovered, correct four Mittwoch dates, 49 EUR, no duplicate on retry"
+  ],
+  "productionAutomationEnabled": false,
+  "purchasesCreated": 0,
+  "chargesCreated": 0,
+  "websiteChanges": false
+}
