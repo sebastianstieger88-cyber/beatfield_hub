@@ -35,7 +35,9 @@ test('journal persists once, rejects conflicts, hides data and RPC from frontend
  const db=await PGlite.create();
  try{
   await db.exec('create role anon; create role authenticated; create role service_role;');
-  await db.exec(readFileSync(new URL('../supabase/migrations/20261227110000_isolated_payment_capture.sql',import.meta.url),'utf8'));
+  // Freeze only this isolated historical receiver fixture, never the deployed deadline.
+  const captureSql=readFileSync(new URL('../supabase/migrations/20261227110000_isolated_payment_capture.sql',import.meta.url),'utf8');
+  await db.exec(captureSql.replaceAll('now()', "'2026-12-27T11:00:00Z'::timestamptz"));
   const row={site_id:captureTarget.siteId,instance_id:captureTarget.instanceId,event_id:'11111111-1111-4111-8111-111111111111',event_time:'2026-12-26T21:48:50Z',event_type:'TRANSACTION_STATUS_CHANGED',ecommerce_order_id:captureTarget.orderId,cashier_order_id:captureTarget.cashierOrderId,transaction_id:captureTarget.transactionId,status:'APPROVED',amount:49,currency:'EUR'};
   const put=async r=>(await db.query('select public.wix_capture_payment_only($1::jsonb) result',[JSON.stringify(r)])).rows[0].result;
   await db.exec('set role service_role');
