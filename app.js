@@ -9,6 +9,7 @@ import { createWorkoutTimer } from './features/campus/timer/ui.js';
 import { circuitEquipment, generateCircuit } from './lib/circuit-generator.js';
 import { renderCircuitMap } from './lib/circuit-map.js';
 import { createSpecialThumbnails } from './lib/special-thumbnails.js';
+import { renderEventOverview } from './lib/event-overview.js';
 const config = window.APP_CONFIG || {};
 const hasConfig = Boolean(config.supabaseUrl && config.supabaseAnonKey && config.siteUrl);
 const ENABLE_OFFLINE_MODE = false;
@@ -160,6 +161,8 @@ const seasonPanel = document.querySelector("#seasonPanel");
 const bookingPanel = document.querySelector("#bookingPanel");
 const todayPanel = document.querySelector("#todayPanel");
 const courseListPanel = document.querySelector("#courseListPanel");
+const eventPanel = document.querySelector('#eventPanel');
+const eventList = document.querySelector('#eventList');
 const campusPanel = document.querySelector("#campusPanel");
 const workoutBuilderPanel = document.querySelector("#workoutBuilderPanel");
 const exercisePanel = document.querySelector("#exercisePanel");
@@ -428,6 +431,7 @@ const contentPanels = [
   musicPanel,
   specialsPanel,
   courseListPanel,
+  eventPanel,
   attendancePanel,
   monthlyPanel,
   statsPanel,
@@ -3923,6 +3927,7 @@ function render() {
   renderSpecials();
   renderTodayDashboard();
   renderCourseList();
+  renderEvents();
   renderPlanning();
   renderParticipants();
   renderAttendanceSessionOptions();
@@ -10294,12 +10299,14 @@ function handleFocusNextCourse() {
 function renderCourseList() {
   courseList.innerHTML = "";
 
-  if (!state.courses.length) {
+  const regularCourses = state.courses.filter(course => !course.special_date);
+
+  if (!regularCourses.length) {
     courseList.appendChild(emptyStateTemplate.content.cloneNode(true));
     return;
   }
 
-  state.courses.forEach((course) => {
+  regularCourses.forEach((course) => {
     const trainer = getCourseTrainerName(course);
     const snapshot = getCourseStatusSnapshot(course);
     const nextSessionLabel = snapshot.session
@@ -10382,6 +10389,16 @@ function renderCourseList() {
     card.appendChild(actions);
     courseList.appendChild(card);
   });
+}
+
+function renderEvents() {
+  if (!eventList) return;
+  eventList.innerHTML = renderEventOverview(state.courses, getCourseStatusSnapshot, formatDateLabel);
+  eventList.querySelectorAll('[data-event-course]').forEach(button => button.addEventListener('click', () => {
+    startCourseEdit(button.dataset.eventCourse);
+    render();
+    scrollToSection('#attendancePanel');
+  }));
 }
 
 function renderParticipants() {
@@ -14675,6 +14692,7 @@ function getAvailableSections({ connected, loggedIn, appUnlocked }) {
   }
 
   if (appUnlocked) {
+    sections.push('#eventPanel');
     sections.push('#capacityPanel');
     if (isAdmin()) {
       sections.push(
@@ -14723,6 +14741,7 @@ function getNavigationSections(availableSections, { connected, loggedIn, appUnlo
   }
 
   return availableSections.filter((sectionId) => [
+    '#eventPanel',
     '#capacityPanel',
     "#sessionPanel",
     "#todayPanel",
