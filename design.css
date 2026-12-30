@@ -433,14 +433,6 @@ tbody tr:hover { background: rgba(120,204,90,.055); }
     background: rgba(255,255,255,.10);
   }
   .workspace-active .nav-group.is-current summary { box-shadow: inset 3px 0 0 var(--accent); }
-  .workspace-active .nav-group:nth-child(1) summary > span:last-child,
-  .workspace-active .nav-group:nth-child(2) summary > span:last-child,
-  .workspace-active .nav-group:nth-child(3) summary > span:last-child,
-  .workspace-active .nav-group:nth-child(4) summary > span:last-child { font-size: 0; }
-  .workspace-active .nav-group:nth-child(1) summary::before { content: "Verwaltung"; }
-  .workspace-active .nav-group:nth-child(2) summary::before { content: "Training"; }
-  .workspace-active .nav-group:nth-child(3) summary::before { content: "Workout Campus"; }
-  .workspace-active .nav-group:nth-child(4) summary::before { content: "Auswertungen"; }
   .workspace-active .nav-submenu {
     position: static;
     display: grid;
@@ -527,13 +519,7 @@ tbody tr:hover { background: rgba(120,204,90,.055); }
 }
 
 
-/* Correct Coach Hub group labels after the dashboard link. */
-@media (min-width: 861px) {
-  .workspace-active .nav-dashboard-link + .nav-group summary::before { content: "Verwaltung"; }
-  .workspace-active .nav-dashboard-link + .nav-group + .nav-group summary::before { content: "Training"; }
-  .workspace-active .nav-dashboard-link + .nav-group + .nav-group + .nav-group summary::before { content: "Workout Campus"; }
-  .workspace-active .nav-dashboard-link + .nav-group + .nav-group + .nav-group + .nav-group summary::before { content: "Auswertung"; }
-}
+/* Menu labels come from the HTML, never from their sibling position. */
 
 
 /* Dashboard secondary actions must remain visible on the light Coach Hub surface. */
