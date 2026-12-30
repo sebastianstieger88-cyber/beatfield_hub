@@ -7,7 +7,7 @@ import {manualMemberReconcile} from '../lib/member-review.js';
 // No network, production credentials, real payments or customer data.
 import assert from 'node:assert/strict';
 import {resolveEcommerceMemberPayment} from '../lib/ecommerce-member-payments.js';
-import {readFileSync,readdirSync,writeFileSync} from 'node:fs';
+import {readFileSync,readdirSync,writeFileSync,existsSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import {PGlite} from '@electric-sql/pglite';
 import {generateKeyPair,exportSPKI,SignJWT} from 'jose';
@@ -216,21 +216,25 @@ checks.push('frontend roles cannot read inbox or invoke write/claim RPCs');
 // or any network. These files remain outside git and contain only needed data.
 env.WIX_ECOM_RECOVERY_ENABLED='true';
 const actualCases=JSON.parse(readFileSync('.local-tools/member-payment-capture/new-booking-cases.json','utf8'));
-for(const c of actualCases){
+const voucherPath='.local-tools/member-payment-capture/petra-voucher-snapshot.json';
+if(existsSync(voucherPath))actualCases.push(JSON.parse(readFileSync(voucherPath,'utf8')));
+for(const [caseIndex,c] of actualCases.entries()){
  order=c.order;evidence={ecommerce:c.ecommerce,contract:c.contract,transactions:c.transactions};purchase={submission:c.submission};personName=c.name;
  Object.assign(ids,{order:order.id,plan:order.planId,course:c.courseId,submission:order.formData.submissionId,form:order.formData.formId});
- await db.query('insert into public.courses(id,name,weekday,location_id) values($1,$2,$3,$4) on conflict(id) do nothing',[c.courseId,'BEATFIELD - '+c.weekday,c.weekday,ids.location]);
- if(c.model==='FLEX')await db.query("insert into public.wix_plan_rules(id,site_id,offer_id,label,location_id,package_type,model,valid_from,day_source,form_id,field_key,active,verified_at) values($1,$2,$3,'TRAIN FLEX isoliert',$4,'1x TRAIN','FLEX','2027-01-02','form',$5,'an_welchem_tag_moechtest_du_trainieren',true,now())",[id(990),ids.site,ids.plan,ids.location,ids.form]);
+ for(const course of c.courses??[{id:c.courseId,weekday:c.weekday}])await db.query('insert into public.courses(id,name,weekday,location_id) values($1,$2,$3,$4) on conflict(id) do nothing',[course.id,'BEATFIELD - '+course.weekday,course.weekday,ids.location]);
+ if(c.model==='FLEX')await db.query("insert into public.wix_plan_rules(id,site_id,offer_id,label,location_id,package_type,model,valid_from,day_source,form_id,field_key,active,verified_at) values($1,$2,$3,'FLEX isoliert',$4,$5,'FLEX','2027-01-02','form',$6,$7,true,now())",[id(990+caseIndex),ids.site,ids.plan,ids.location,c.packageType??'1x TRAIN',ids.form,c.fieldKey??'an_welchem_tag_moechtest_du_trainieren']);
  const imported=await processPermanentOrder(env,ids.order,{preview:false,cycleNumber:1,fetcher});assert.equal(imported.status,'imported',JSON.stringify(imported));
  const entitlement=(await rows('wix_period_entitlements')).find(x=>x.order_id===ids.order);
- const b=(await rows('season_bookings')).find(x=>x.id===entitlement.season_booking_id);assert.equal(Number(b.paid_amount),49);
- assert.deepEqual(b.selected_days,[c.weekday]);
- for(const date of c.dates)assert.equal(bookingAccessForDate(b,date,c.weekday,{blocks:await rows('booking_access_blocks')}),true);
+ const b=(await rows('season_bookings')).find(x=>x.id===entitlement.season_booking_id);assert.equal(Number(b.paid_amount),c.expectedAmount??49);
+ assert.deepEqual(b.selected_days,c.days??[c.weekday]);
+ const actualCourseIds=(await rows('participants')).filter(p=>p.season_booking_id===b.id).map(p=>p.course_id).sort();
+ assert.deepEqual(actualCourseIds,(c.courses??[{id:c.courseId}]).map(x=>x.id).sort());
+ for(const date of c.dates)assert.equal(bookingAccessForDate(b,date,new Intl.DateTimeFormat('de-DE',{weekday:'long',timeZone:'Europe/Berlin'}).format(new Date(date+'T12:00:00Z')),{blocks:await rows('booking_access_blocks')}),true);
  const counts={bookings:(await rows('season_bookings')).length,participants:(await rows('participants')).length,events:(await rows('wix_member_payment_events')).length};
  await processPermanentOrder(env,ids.order,{preview:false,cycleNumber:1,fetcher});
  assert.deepEqual({bookings:(await rows('season_bookings')).length,participants:(await rows('participants')).length,events:(await rows('wix_member_payment_events')).length},counts);
  await browserSnapshot('actual-'+c.model,'API-bestätigte '+c.model+' Buchung · '+c.weekday,ids.january,c.dates[0],[c.name]);
- checks.push('actual '+c.model+' purchase snapshot: missing payment webhook recovered, correct four '+c.weekday+' dates, 49 EUR, no duplicate on retry');
+ checks.push('actual '+(c.packageType??'TRAIN')+' '+c.model+' purchase snapshot: correct '+c.dates.length+' dates, '+(c.expectedAmount??49)+' EUR, no duplicate on retry');
 }
 const report={checkedAt:new Date().toISOString(),scope:'isolated PGlite, exported production schema, stored Wix snapshots and synthetic signed notices; no network',passed:checks.length,checks,productionAutomationEnabled:false,purchasesCreated:0,chargesCreated:0,websiteChanges:false};
 writeFileSync('docs/test-results/automatic-member-pipeline.json',JSON.stringify(report,null,2));

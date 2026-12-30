@@ -33,6 +33,20 @@ test('FLEX authenticated payment needs a single nonrenewing four-week contract',
  assert.equal(ecommerceMemberPayment(f).status,'paid');f.contract.subscriptionSettings.autoRenewal=true;
  assert.throws(()=>ecommerceMemberPayment(f));
 });
+test('full FLEX coupon is verified without inventing Cashier identifiers; incomplete discounts cannot grant access',()=>{
+ const make=()=>{
+  const f=fixture();f.model='FLEX';delete f.order.pricing.subscription;f.order.pricing.singlePaymentForDuration={count:4,unit:'WEEK'};
+  f.order.pricing.prices=[{price:{subtotal:'79.00',total:'0.00',discount:'79.00',currency:'EUR',coupon:{id:id(70),amount:'79.00'}}}];
+  Object.assign(f.contract.subscriptionSettings,{autoRenewal:false,billingCycles:1});
+  f.ecommerce.priceSummary.total.amount='0.00';f.ecommerce.appliedDiscounts=[{coupon:{id:id(70),amount:{amount:'79.00'}}}];
+  f.transactions.payments[0].amount.amount='0.00';delete f.transactions.payments[0].regularPaymentDetails.gatewayTransactionId;delete f.transactions.payments[0].regularPaymentDetails.paymentOrderId;
+  return f;
+ };
+ const proof=ecommerceMemberPayment(make());assert.equal(proof.amount,0);assert.equal(proof.transaction_id,'free-ecom:'+id(6));
+ for(const change of [f=>f.ecommerce.appliedDiscounts[0].coupon.id=id(99),f=>f.order.pricing.prices[0].price.coupon.amount='40.00',f=>f.transactions.payments[0].regularPaymentDetails.status='PENDING',f=>f.ecommerce.paymentStatus='NOT_PAID',f=>f.order.status='DRAFT',f=>f.model='MEMBER']){
+  const f=make();change(f);assert.throws(()=>ecommerceMemberPayment(f));
+ }
+});
 test('API discovery binds buyer plan cycle and submission, rejects ambiguity and makes only a read search',async()=>{
  const f=fixture(),env={WIX_SITE_ID:f.siteId,WIX_API_KEY:'synthetic'};f.order.buyer={memberId:id(15)};
  const read=items=>async(url,options)=>{
