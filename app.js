@@ -10,6 +10,7 @@ import { circuitEquipment, generateCircuit } from './lib/circuit-generator.js';
 import { renderCircuitMap } from './lib/circuit-map.js';
 import { createSpecialThumbnails } from './lib/special-thumbnails.js';
 import { renderEventOverview } from './lib/event-overview.js';
+import { readNavigationPreferences, writeNavigationPreferences } from './lib/navigation-preferences.js';
 const config = window.APP_CONFIG || {};
 const hasConfig = Boolean(config.supabaseUrl && config.supabaseAnonKey && config.siteUrl);
 const ENABLE_OFFLINE_MODE = false;
@@ -182,6 +183,11 @@ const appNav = document.querySelector(".app-nav");
 const navToggleBtn = document.querySelector("#navToggleBtn");
 const navLinks = Array.from(document.querySelectorAll(".nav-links a"));
 const navGroups = Array.from(document.querySelectorAll(".nav-group"));
+let navStorage;
+try { navStorage = window.localStorage; } catch { /* Private browser storage can be disabled. */ }
+const navPreferences = readNavigationPreferences(navStorage);
+appNav?.classList.toggle('is-open', navPreferences.menuOpen);
+navToggleBtn?.setAttribute('aria-expanded', String(navPreferences.menuOpen));
 const loginForm = document.querySelector("#loginForm");
 const signupForm = document.querySelector("#signupForm");
 const resetForm = document.querySelector("#resetForm");
@@ -837,7 +843,9 @@ navLinks.forEach((link) => {
 });
 navGroups.forEach((group) => {
   group.addEventListener("toggle", () => {
+    if (group.classList.contains('hidden') || !group.dataset.navStateRestored) return;
     if (!group.open) {
+      saveNavigationState();
       return;
     }
 
@@ -846,6 +854,7 @@ navGroups.forEach((group) => {
         otherGroup.open = false;
       }
     });
+    saveNavigationState();
   });
 });
 window.addEventListener("online", handleConnectivityChange);
@@ -14615,6 +14624,15 @@ function resetProtectedState() {
 function toggleMobileNav() {
   const isOpen = appNav.classList.toggle("is-open");
   navToggleBtn.setAttribute("aria-expanded", String(isOpen));
+  saveNavigationState();
+}
+
+function saveNavigationState() {
+  navPreferences.menuOpen = appNav.classList.contains('is-open');
+  navGroups.filter(group => !group.classList.contains('hidden') && group.dataset.navStateRestored).forEach(group => {
+    navPreferences.groups[group.dataset.navGroup] = group.open;
+  });
+  writeNavigationPreferences(navStorage, navPreferences);
 }
 
 function isCompactViewport() {
@@ -14655,6 +14673,9 @@ function updateNavigationVisibility(availableSections) {
     group.classList.toggle("hidden", visibleLinks.length === 0);
     if (!visibleLinks.length) {
       group.open = false;
+    } else if (!group.dataset.navStateRestored) {
+      group.open = navPreferences.groups[group.dataset.navGroup] === true;
+      group.dataset.navStateRestored = 'true';
     }
   });
 }
