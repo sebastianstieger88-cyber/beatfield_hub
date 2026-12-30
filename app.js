@@ -839,6 +839,7 @@ navLinks.forEach((link) => {
   link.addEventListener("click", (event) => {
     event.preventDefault();
     setActiveSection(link.getAttribute("href"));
+    closeCompactNavigation();
   });
 });
 navGroups.forEach((group) => {
@@ -14635,6 +14636,13 @@ function saveNavigationState() {
   writeNavigationPreferences(navStorage, navPreferences);
 }
 
+function closeCompactNavigation() {
+  if (!isCompactViewport()) return;
+  appNav.classList.remove('is-open');
+  navToggleBtn?.setAttribute('aria-expanded', 'false');
+  saveNavigationState();
+}
+
 function isCompactViewport() {
   return window.matchMedia("(max-width: 860px)").matches;
 }
@@ -14650,6 +14658,7 @@ async function handleConnectivityChange() {
 
 function scrollToSection(selector) {
   setActiveSection(selector);
+  closeCompactNavigation();
 }
 
 function updateActiveNavLink() {
